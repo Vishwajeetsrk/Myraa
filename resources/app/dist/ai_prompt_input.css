@@ -1,0 +1,570 @@
+/* =========================================================================
+ * MYRAA Reusable AI Prompt Input Component (scoped .myraa-prompt-*)
+ * Zero global leakage, zero external URLs, full responsive + a11y support.
+ * ========================================================================= */
+
+.myraa-prompt-root {
+  width: 100%;
+  max-width: 590px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  font-family: "Die Grotesk", "Inter", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.myraa-prompt-header {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(15, 23, 42, 0.56);
+  margin: 0 0 18px;
+  user-select: none;
+}
+
+.myraa-prompt-box {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  background: #1c1d20;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 27px;
+  padding: 14px 14px 12px 16px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 24px 56px -14px rgba(15, 18, 28, 0.52),
+    0 8px 20px -8px rgba(15, 18, 28, 0.34);
+  transition:
+    border-color 220ms cubic-bezier(0.23, 1, 0.32, 1),
+    box-shadow 220ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 220ms cubic-bezier(0.23, 1, 0.32, 1);
+  overflow: hidden;
+}
+
+.myraa-prompt-box.is-focused {
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 0 0 4px rgba(255, 255, 255, 0.06),
+    0 26px 62px -14px rgba(15, 18, 28, 0.58),
+    0 8px 22px -8px rgba(15, 18, 28, 0.38);
+}
+
+.myraa-prompt-box.is-dragover {
+  border-color: rgba(56, 189, 248, 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 0 0 4px rgba(56, 189, 248, 0.16),
+    0 26px 62px -14px rgba(15, 18, 28, 0.58);
+}
+
+.myraa-prompt-box.is-recording {
+  border-color: rgba(239, 68, 68, 0.62);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 0 4px rgba(239, 68, 68, 0.16),
+    0 26px 62px -14px rgba(15, 18, 28, 0.58);
+}
+
+/* Error hint inside prompt box */
+.myraa-prompt-error {
+  display: none;
+  font-size: 12px;
+  color: #fca5a5;
+  margin: 0 2px 8px;
+}
+.myraa-prompt-error.is-visible { display: block; }
+
+/* Attached Image Thumbnail (68x68, 16px radius) */
+.myraa-prompt-attach-row {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.myraa-prompt-attach-row.is-visible { display: flex; }
+
+.myraa-prompt-thumb-wrap {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  flex: none;
+}
+.myraa-prompt-thumb {
+  width: 68px;
+  height: 68px;
+  object-fit: cover;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.38);
+  cursor: zoom-in;
+  display: block;
+}
+.myraa-prompt-thumb-remove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #27272a;
+  color: #f4f4f5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  transition: background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+              transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.myraa-prompt-thumb-remove:hover { background: #dc2626; transform: scale(1.06); }
+
+/* Textarea Stage (crossfades cleanly with Voice Recording overlay) */
+.myraa-prompt-stage {
+  position: relative;
+  min-height: 28px;
+}
+.myraa-prompt-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 28px;
+  max-height: 220px;
+  padding: 2px 4px 10px 2px;
+  margin: 0;
+  border: 0;
+  outline: none;
+  resize: none;
+  overflow-y: auto;
+  background: transparent;
+  color: #f4f4f5;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+  transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1),
+              transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.myraa-prompt-textarea::placeholder { color: #8c9099; }
+.myraa-prompt-box.is-recording .myraa-prompt-textarea {
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+}
+
+/* Recording Interface */
+.myraa-prompt-rec-view {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition: opacity 220ms cubic-bezier(0.23, 1, 0.32, 1),
+              transform 220ms cubic-bezier(0.23, 1, 0.32, 1),
+              visibility 220ms;
+}
+.myraa-prompt-box.is-recording .myraa-prompt-rec-view {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+.myraa-prompt-box.is-recording .myraa-prompt-stage { min-height: 68px; }
+
+.myraa-prompt-rec-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: #f4f4f5;
+}
+.myraa-prompt-rec-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #ef4444;
+  animation: myraaRecDot 1.1s ease-in-out infinite;
+}
+@keyframes myraaRecDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.82); }
+}
+
+.myraa-prompt-eq {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 28px;
+  width: 100%;
+  max-width: 240px;
+}
+.myraa-prompt-eq-bar {
+  width: 2.5px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.30));
+  transform-origin: center;
+  animation: myraaEqWave var(--dur, 900ms) ease-in-out var(--delay, 0ms) infinite;
+}
+@keyframes myraaEqWave {
+  0%, 100% { transform: scaleY(0.32); opacity: 0.45; }
+  50% { transform: scaleY(1); opacity: 0.98; }
+}
+
+/* Bottom Toolbar */
+.myraa-prompt-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+.myraa-prompt-left {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1),
+              transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.myraa-prompt-box.is-recording .myraa-prompt-left {
+  opacity: 0.32;
+  transform: translateY(5px);
+  pointer-events: none;
+}
+
+.myraa-prompt-icon-btn {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  background: transparent;
+  color: #a1a1aa;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+              background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+              border-color 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.myraa-prompt-icon-btn:hover:not(:disabled) {
+  color: #f4f4f5;
+  background: rgba(255, 255, 255, 0.08);
+}
+.myraa-prompt-icon-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Action Modes + Fading Violet Gradient Dividers */
+.myraa-prompt-modes {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.myraa-prompt-divider {
+  width: 1px;
+  height: 18px;
+  margin: 0 3px;
+  flex: none;
+  background: linear-gradient(180deg, rgba(139, 92, 246, 0), rgba(139, 92, 246, 0.42), rgba(139, 92, 246, 0));
+}
+
+.myraa-prompt-mode {
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #a1a1aa;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 200ms cubic-bezier(0.23, 1, 0.32, 1),
+              background-color 200ms cubic-bezier(0.23, 1, 0.32, 1),
+              border-color 200ms cubic-bezier(0.23, 1, 0.32, 1),
+              padding 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.myraa-prompt-mode:hover:not(.is-active):not(:disabled) {
+  color: #f4f4f5;
+  background: rgba(255, 255, 255, 0.06);
+}
+.myraa-prompt-mode-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.myraa-prompt-mode-label {
+  display: inline-block;
+  max-width: 0;
+  opacity: 0;
+  margin-left: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: max-width 240ms cubic-bezier(0.23, 1, 0.32, 1),
+              opacity 200ms cubic-bezier(0.23, 1, 0.32, 1),
+              margin-left 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.myraa-prompt-mode.is-active { padding: 0 11px; }
+.myraa-prompt-mode.is-active .myraa-prompt-mode-ico {
+  transform: rotate(360deg) scale(1.08);
+}
+.myraa-prompt-mode.is-active .myraa-prompt-mode-label {
+  max-width: 72px;
+  opacity: 1;
+  margin-left: 6px;
+}
+
+.myraa-prompt-mode[data-mode="search"].is-active {
+  color: #22d3ee;
+  background: rgba(34, 211, 238, 0.14);
+  border-color: rgba(34, 211, 238, 0.42);
+}
+.myraa-prompt-mode[data-mode="think"].is-active {
+  color: #a78bfa;
+  background: rgba(167, 139, 250, 0.14);
+  border-color: rgba(167, 139, 250, 0.42);
+}
+.myraa-prompt-mode[data-mode="canvas"].is-active {
+  color: #fb923c;
+  background: rgba(251, 146, 60, 0.14);
+  border-color: rgba(251, 146, 60, 0.42);
+}
+
+/* Main Circular Action Button (empty=mic, content=arrow-up, loading=square, recording=red stop) */
+.myraa-prompt-action {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  padding: 0;
+  border-radius: 9999px;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background: transparent;
+  color: #a1a1aa;
+  transition: background-color 200ms cubic-bezier(0.23, 1, 0.32, 1),
+              color 200ms cubic-bezier(0.23, 1, 0.32, 1),
+              transform 180ms cubic-bezier(0.23, 1, 0.32, 1),
+              box-shadow 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.myraa-prompt-action[data-state="empty"]:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: #f4f4f5;
+}
+.myraa-prompt-action[data-state="content"] {
+  background: #ffffff;
+  color: #111113;
+  box-shadow: 0 4px 16px rgba(255, 255, 255, 0.22);
+}
+.myraa-prompt-action[data-state="content"]:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(255, 255, 255, 0.30);
+}
+.myraa-prompt-action[data-state="loading"] {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  cursor: pointer;
+}
+.myraa-prompt-action[data-state="recording"] {
+  background: rgba(239, 68, 68, 0.18);
+  color: #f87171;
+}
+.myraa-prompt-action[data-state="recording"]:hover {
+  background: rgba(239, 68, 68, 0.28);
+}
+
+/* Focus visibility */
+.myraa-prompt-root button:focus-visible,
+.myraa-prompt-thumb:focus-visible {
+  outline: 2px solid #7dd3fc;
+  outline-offset: 2px;
+}
+
+/* Full-Screen Image Preview Modal */
+.myraa-prompt-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(6, 7, 10, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 220ms cubic-bezier(0.23, 1, 0.32, 1), visibility 220ms;
+}
+.myraa-prompt-lightbox.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.myraa-prompt-lightbox-card {
+  position: relative;
+  max-width: min(860px, 94vw);
+  max-height: 88vh;
+  background: #141518;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 22px;
+  padding: 12px;
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.65);
+  transform: translateY(14px) scale(0.95);
+  opacity: 0;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.myraa-prompt-lightbox.is-open .myraa-prompt-lightbox-card {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+.myraa-prompt-lightbox-img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(88vh - 24px);
+  object-fit: contain;
+  border-radius: 14px;
+}
+.myraa-prompt-lightbox-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(20, 21, 24, 0.85);
+  color: #f4f4f5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+.myraa-prompt-lightbox-close:hover { background: rgba(255, 255, 255, 0.16); }
+
+/* Responsive */
+@media (max-width: 560px) {
+  .myraa-prompt-box { border-radius: 22px; padding: 12px 12px 10px 13px; }
+  .myraa-prompt-divider { margin: 0 1px; height: 14px; }
+  .myraa-prompt-mode { padding: 0 8px; }
+  .myraa-prompt-mode.is-active { padding: 0 8px; }
+  .myraa-prompt-mode.is-active .myraa-prompt-mode-label {
+    max-width: 0;
+    opacity: 0;
+    margin-left: 0;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .myraa-prompt-rec-dot,
+  .myraa-prompt-eq-bar { animation: none !important; }
+  .myraa-prompt-mode.is-active .myraa-prompt-mode-ico { transform: scale(1.05); }
+  .myraa-prompt-box,
+  .myraa-prompt-textarea,
+  .myraa-prompt-rec-view,
+  .myraa-prompt-mode,
+  .myraa-prompt-mode-label,
+  .myraa-prompt-action,
+  .myraa-prompt-lightbox,
+  .myraa-prompt-lightbox-card { transition-duration: 0.01ms !important; }
+}
+
+/* =========================================================================
+ * Demo Stage Background (layered pastel blue, lavender, pink/purple + orange bottom glow)
+ * Only used on ai_chat_prompt.html (never affects MYRAA's main 3D view).
+ * ========================================================================= */
+.myraa-prompt-demo-stage {
+  min-height: 100vh;
+  margin: 0;
+  padding: 28px 16px 36px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  background:
+    radial-gradient(52% 48% at 12% 10%, rgba(186, 224, 255, 0.92), transparent 70%),
+    radial-gradient(50% 48% at 88% 12%, rgba(216, 198, 255, 0.88), transparent 70%),
+    radial-gradient(58% 42% at 50% 102%, rgba(255, 184, 130, 0.72), transparent 68%),
+    linear-gradient(135deg, #e7f0ff 0%, #f3e8ff 46%, #fde7ef 78%, #fff1e6 100%);
+  font-family: "Die Grotesk", "Inter", system-ui, -apple-system, sans-serif;
+}
+.myraa-prompt-thread {
+  width: 100%;
+  max-width: 590px;
+  max-height: 46vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 2px 4px;
+  box-sizing: border-box;
+}
+.myraa-prompt-msg {
+  max-width: 86%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.48;
+  word-wrap: break-word;
+}
+.myraa-prompt-msg.is-user {
+  align-self: flex-end;
+  background: #1c1d20;
+  color: #f4f4f5;
+  box-shadow: 0 8px 24px -10px rgba(15, 18, 28, 0.45);
+}
+.myraa-prompt-msg.is-ai {
+  align-self: flex-start;
+  background: rgba(255, 255, 255, 0.78);
+  color: #18181b;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  backdrop-filter: blur(12px);
+}
+.myraa-prompt-msg-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  margin-bottom: 5px;
+}
+.myraa-prompt-msg-tag[data-mode="search"] { background: rgba(34, 211, 238, 0.20); color: #67e8f9; }
+.myraa-prompt-msg-tag[data-mode="think"] { background: rgba(167, 139, 250, 0.22); color: #ddd6fe; }
+.myraa-prompt-msg-tag[data-mode="canvas"] { background: rgba(251, 146, 60, 0.22); color: #fed7aa; }
+.myraa-prompt-msg img {
+  display: block;
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-top: 6px;
+  cursor: zoom-in;
+}

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MYRAA — Text Chat</title>
+  <link rel="stylesheet" href="/ai_prompt_input.css" />
+</head>
+<body class="myraa-prompt-demo-stage">
+  <div id="chat-thread" class="myraa-prompt-thread" aria-live="polite"></div>
+  <div id="prompt-mount" style="width:100%;max-width:590px;"></div>
+
+  <script src="/ai_prompt_input.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      var thread = document.getElementById('chat-thread');
+      var activeController = null;
+
+      function appendMessage(role, text, mode, fileUrl) {
+        var el = document.createElement('div');
+        el.className = 'myraa-prompt-msg ' + (role === 'user' ? 'is-user' : 'is-ai');
+        if (role === 'user' && mode) {
+          var tag = document.createElement('span');
+          tag.className = 'myraa-prompt-msg-tag';
+          tag.setAttribute('data-mode', mode);
+          tag.textContent = mode;
+          el.appendChild(tag);
+          el.appendChild(document.createElement('br'));
+        }
+        var body = document.createElement('span');
+        body.textContent = text;
+        el.appendChild(body);
+        if (fileUrl) {
+          var img = document.createElement('img');
+          img.src = fileUrl;
+          img.alt = 'Attached image';
+          img.addEventListener('click', function () { window.myraaOpenImagePreview(fileUrl, 'Attached image'); });
+          el.appendChild(img);
+        }
+        thread.appendChild(el);
+        thread.scrollTop = thread.scrollHeight;
+      }
+
+      var prompt = window.createAiPromptInput(document.getElementById('prompt-mount'), {
+        title: 'MYRAA Text Chat',
+        placeholder: 'Ask anything...',
+        onCancel: function () {
+          if (activeController) { activeController.abort(); activeController = null; }
+          prompt.setLoading(false);
+        },
+        onSubmit: async function (payload) {
+          var display = payload.text || (payload.file ? 'Sent an image' : '');
+          appendMessage('user', display, payload.mode, payload.fileUrl);
+          prompt.setLoading(true);
+          activeController = new AbortController();
+          try {
+            var r = await fetch('/api/chat', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              signal: activeController.signal,
+              body: JSON.stringify({ message: payload.formattedText || display })
+            });
+            var d = await r.json().catch(function () { return {}; });
+            if (d && d.reply) {
+              appendMessage('ai', d.reply);
+            } else {
+              appendMessage('ai', (d && d.error) ? ('Error: ' + d.error) : 'No AI provider reply returned. Configure a provider key in Settings or run Ollama locally.');
+            }
+          } catch (e) {
+            if (e && e.name !== 'AbortError') {
+              appendMessage('ai', 'Could not reach MYRAA backend (/api/chat): ' + (e.message || e));
+            }
+          } finally {
+            activeController = null;
+            prompt.setLoading(false);
+          }
+        }
+      });
+      prompt.focus();
+    })();
+  </script>
+</body>
+</html>
