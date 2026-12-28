@@ -12,17 +12,28 @@ const ocr = require('./ocr_engine.cjs');
 const desktop = require('./desktopAutomation.cjs');
 const registry = require('./agi/capability_registry.cjs');
 
-function settingsDir() {
+function consentCandidates() {
   const appData = process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming');
-  return path.join(process.env.MYRAA_DATA_DIR || appData, 'MYRAA', 'settings');
+  const dataDir = process.env.MYRAA_DATA_DIR || path.join(appData, 'MYRAA');
+  return [
+    path.join(dataDir, 'screen_awareness_consent.json'),
+    path.join(dataDir, 'settings', 'screen_awareness_consent.json'),
+    path.join(process.cwd(), 'screen_awareness_consent.json'),
+  ];
 }
 function consentEnabled() {
   try {
-    const p = path.join(settingsDir(), 'screen_awareness_consent.json');
-    if (fs.existsSync(p)) {
+    let newest = null;
+    for (const p of consentCandidates()) {
+      if (!fs.existsSync(p)) continue;
+      const stat = fs.statSync(p);
       const v = JSON.parse(fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, ''));
-      if (typeof v.enabled === 'boolean') return v.enabled;
+      if (typeof v.enabled !== 'boolean') continue;
+      if (!newest || stat.mtimeMs > newest.mtimeMs) {
+        newest = { enabled: v.enabled, mtimeMs: stat.mtimeMs };
+      }
     }
+    if (newest !== null) return newest.enabled;
   } catch (e) {}
   return ['1', 'true', 'yes', 'on'].includes(String(process.env.MYRAA_ENABLE_SCREEN_AWARENESS || '').toLowerCase());
 }
@@ -74,8 +85,9 @@ async function captureContext(opts) {
   ]);
 
   const windowList = Array.isArray(windows.value) ? windows.value : (windows.value && Array.isArray(windows.value.windows) ? windows.value.windows : []);
+  const uiaAvailable = (windows.ok || foreground.ok || focus.ok) && typeof uia.listVisibleWindows === 'function';
   ctx.sources.windows = { status: windows.ok && windowList.length ? registry.STATUS.READY : registry.STATUS.UNAVAILABLE, detail: windows.error || (windowList.length + ' windows') };
-  ctx.sources.uia = { status: uiaStatus.ok ? registry.STATUS.READY : registry.STATUS.ERROR, detail: uiaStatus.error || 'UIA service available' };
+  ctx.sources.uia = { status: uiaAvailable ? registry.STATUS.READY : registry.STATUS.ERROR, detail: uiaAvailable ? 'UIA service available' : (windows.error || foreground.error || 'UIA service unavailable') };
   ctx.sources.screenshot = { status: shot.ok && shot.value && shot.value.image ? registry.STATUS.READY : registry.STATUS.UNAVAILABLE, detail: shot.error || 'no image bytes returned by capture layer' };
   ctx.sources.ocr = { status: ocrStatus.ok && ocrStatus.value && ocrStatus.value.installed ? registry.STATUS.READY : registry.STATUS.UNAVAILABLE, detail: ocrStatus.error || (ocrStatus.value && ocrStatus.value.detail) || 'unknown' };
 

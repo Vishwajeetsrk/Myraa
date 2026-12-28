@@ -151,10 +151,10 @@
   padding: 5px 9px !important;
 }
 
-/* Screen Awareness HUD (collapsible, compact, never covers the avatar). */
+/* Screen Awareness HUD (positioned cleanly below the top bar so it never overlaps buttons). */
 #myraa-screen-hud {
   position: fixed;
-  top: 14px;
+  top: 66px;
   right: 16px;
   z-index: 58;
   width: 264px;

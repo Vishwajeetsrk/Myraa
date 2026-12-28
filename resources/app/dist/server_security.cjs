@@ -142,7 +142,7 @@ const limiter = new RateLimiter();
 function createSecurityMiddleware({ onBlock = null } = {}) {
   const logBlock = (msg, info) => {
     const line = `[security] ${msg}`;
-    if (typeof onBlock === 'function') { try { onBlock(info || {}); } catch (e) {} }
+    if (typeof onBlock === 'function') { try { onBlock(info || {}); } catch (e) { } }
     console.log(line);
   };
 
@@ -166,7 +166,7 @@ function createSecurityMiddleware({ onBlock = null } = {}) {
     const sensitive = isSensitive(pathname);
     const limit = sensitive ? 60 : 600;
     const windowMs = 60000;
-    const rl = limiter.hit(ip, limit, windowMs, now);
+    const rl = limiter.hit(`${ip}:${sensitive ? 's' : 'n'}`, limit, windowMs, now);
     if (!rl.allowed) {
       res.setHeader('Retry-After', '60');
       logBlock(`rate-limited 429 ${req.method} ${pathname} (ip=${ip})`);

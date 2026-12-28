@@ -335,15 +335,38 @@
   async function refreshVisibleWindowsList() {
     const listEl = document.getElementById('uctrl-windows-list');
     if (!listEl) return;
+    listEl.innerHTML = '<div style="color:#38bdf8;font-size:11px;padding:8px;">Scanning visible windows...</div>';
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
     try {
-      const res = await fetch('/api/desktop/windows').then(r => r.json());
-      if (res.ok && res.windows) {
-        listEl.innerHTML = res.windows.map(w => `
+      const resp = await fetch('/api/desktop/windows', ctrl ? { signal: ctrl.signal, cache: 'no-store' } : { cache: 'no-store' });
+      if (timer) clearTimeout(timer);
+      if (!resp.ok) {
+        let detail = 'HTTP ' + resp.status;
+        try { const errBody = await resp.json(); if (errBody && errBody.error) detail += ': ' + errBody.error; } catch (_) {}
+        listEl.innerHTML = `<div style="color:#f87171;font-size:11px;padding:8px;display:flex;flex-direction:column;gap:8px;"><span>Failed to load windows (${escapeHTML(detail)}).</span><button type="button" id="uctrl-win-retry" style="align-self:flex-start;background:#0284c7;color:#fff;border:none;border-radius:4px;font-size:10.5px;font-weight:600;padding:4px 10px;cursor:pointer;">Retry</button></div>`;
+        const retryBtn = document.getElementById('uctrl-win-retry');
+        if (retryBtn) retryBtn.onclick = () => refreshVisibleWindowsList();
+        return;
+      }
+      const res = await resp.json();
+      if (res && res.ok && Array.isArray(res.windows)) {
+        if (res.windows.length === 0) {
+          listEl.innerHTML = `<div style="color:#94a3b8;font-size:11px;padding:8px;display:flex;flex-direction:column;gap:8px;"><span>No visible interactive desktop windows detected.</span><button type="button" id="uctrl-win-retry" style="align-self:flex-start;background:#0284c7;color:#fff;border:none;border-radius:4px;font-size:10.5px;font-weight:600;padding:4px 10px;cursor:pointer;">Refresh</button></div>`;
+          const retryBtn = document.getElementById('uctrl-win-retry');
+          if (retryBtn) retryBtn.onclick = () => refreshVisibleWindowsList();
+          return;
+        }
+        const meta = `<div style="font-size:9.5px;color:#64748b;font-family:monospace;padding:0 4px 4px;border-bottom:1px solid rgba(255,255,255,0.06);">${res.windows.length} windows${res.engine ? ' • ' + escapeHTML(res.engine) : ''}</div>`;
+        listEl.innerHTML = meta + res.windows.map(w => {
+          const pid = w.pid != null ? w.pid : (w.id != null ? w.id : '?');
+          const fgBadge = w.isForeground ? '<span style="color:#22c55e;font-size:9px;margin-left:6px;">ACTIVE</span>' : '';
+          return `
           <div class="uctrl-win-item" data-proc="${escapeHTML(w.processName)}" data-title="${escapeHTML(w.title)}" style="padding:8px 10px;border-radius:6px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);cursor:pointer;transition:all 0.2s;">
-            <div style="font-weight:600;font-size:11.5px;color:#f1f5f9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(w.title)}</div>
-            <div style="font-size:10px;color:#00e5ff;font-family:monospace;">${escapeHTML(w.processName)}.exe (PID: ${w.pid})</div>
-          </div>
-        `).join('');
+            <div style="font-weight:600;font-size:11.5px;color:#f1f5f9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(w.title)}${fgBadge}</div>
+            <div style="font-size:10px;color:#00e5ff;font-family:monospace;">${escapeHTML(w.processName)}.exe (PID: ${escapeHTML(pid)})</div>
+          </div>`;
+        }).join('');
 
         listEl.querySelectorAll('.uctrl-win-item').forEach(el => {
           el.onclick = () => {
@@ -362,9 +385,18 @@
             loadWindowControls(proc, title);
           };
         });
+      } else {
+        const msg = (res && res.error) ? res.error : 'Invalid response from /api/desktop/windows';
+        listEl.innerHTML = `<div style="color:#f87171;font-size:11px;padding:8px;display:flex;flex-direction:column;gap:8px;"><span>${escapeHTML(msg)}</span><button type="button" id="uctrl-win-retry" style="align-self:flex-start;background:#0284c7;color:#fff;border:none;border-radius:4px;font-size:10.5px;font-weight:600;padding:4px 10px;cursor:pointer;">Retry</button></div>`;
+        const retryBtn = document.getElementById('uctrl-win-retry');
+        if (retryBtn) retryBtn.onclick = () => refreshVisibleWindowsList();
       }
     } catch(err) {
-      listEl.innerHTML = `<div style="color:#ef4444;font-size:11px;">Error loading windows: ${err.message}</div>`;
+      if (timer) clearTimeout(timer);
+      const msg = err && err.name === 'AbortError' ? 'Timed out waiting for visible windows (12s).' : ('Error loading windows: ' + (err && err.message ? err.message : String(err)));
+      listEl.innerHTML = `<div style="color:#f87171;font-size:11px;padding:8px;display:flex;flex-direction:column;gap:8px;"><span>${escapeHTML(msg)}</span><button type="button" id="uctrl-win-retry" style="align-self:flex-start;background:#0284c7;color:#fff;border:none;border-radius:4px;font-size:10.5px;font-weight:600;padding:4px 10px;cursor:pointer;">Retry</button></div>`;
+      const retryBtn = document.getElementById('uctrl-win-retry');
+      if (retryBtn) retryBtn.onclick = () => refreshVisibleWindowsList();
     }
   }
 

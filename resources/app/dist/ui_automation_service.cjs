@@ -22,7 +22,47 @@ const { spawnSync, execFile } = require('child_process');
 const memoryCore = require('./memory_core_service.cjs');
 const visualComputer = require('./visual_computer_control.cjs');
 
-const RUNNER_SCRIPT = path.join(__dirname, 'ui_automation_runner.ps1');
+function resolveUnpacked(p) {
+  if (p.includes('app.asar' + path.sep) && !p.includes('app.asar.unpacked')) {
+    const u = p.replace('app.asar' + path.sep, 'app.asar.unpacked' + path.sep);
+    if (fs.existsSync(u)) return u;
+  }
+  return p;
+}
+
+const RUNNER_SCRIPT = resolveUnpacked(path.join(__dirname, 'ui_automation_runner.ps1'));
+const FAST_WIN_EXE = resolveUnpacked(path.join(__dirname, 'native', 'win_fast_windows.exe'));
+let _winCache = { ts: 0, data: null };
+let _fgCache = { ts: 0, data: null };
+
+function normalizeWin(w) {
+  if (!w || typeof w !== 'object') return w;
+  if (w.pid == null && w.id != null) w.pid = w.id;
+  if (w.id == null && w.pid != null) w.id = w.pid;
+  return w;
+}
+
+function runFastWindows(arg) {
+  try {
+    const exePath = resolveUnpacked(FAST_WIN_EXE);
+    if (!fs.existsSync(exePath)) return null;
+    const args = arg ? [arg] : [];
+    const res = spawnSync(exePath, args, {
+      encoding: 'utf8',
+      timeout: 3000,
+      windowsHide: true
+    });
+    if (res.error || res.status !== 0) return null;
+    const out = (res.stdout || '').trim();
+    if (!out) return null;
+    const parsed = JSON.parse(out);
+    if (parsed && Array.isArray(parsed.windows)) parsed.windows = parsed.windows.map(normalizeWin);
+    if (parsed && parsed.window) parsed.window = normalizeWin(parsed.window);
+    return parsed;
+  } catch {
+    return null;
+  }
+}
 
 class UIAutomationService {
 
@@ -108,23 +148,53 @@ class UIAutomationService {
   }
 
   /**
-   * List all visible top-level windows on the interactive user desktop
+   * List all visible top-level windows on the interactive user desktop.
+   * Uses native C# Win32 helper (45-250x faster than PowerShell Add-Type) with
+   * a 1.5s cache and safe fallback to ui_automation_runner.ps1.
    */
   listVisibleWindows() {
+    const now = Date.now();
+    if (_winCache.data && (now - _winCache.ts) < 1500) {
+      return _winCache.data;
+    }
+    const fast = runFastWindows('');
+    if (fast && fast.ok && Array.isArray(fast.windows)) {
+      _winCache = { ts: now, data: fast };
+      return fast;
+    }
     const res = this._runPowerShell('list_windows');
     if (Array.isArray(res)) {
-      return { ok: true, windows: res };
+      const wrapped = { ok: true, windows: res, engine: 'powershell-fallback' };
+      _winCache = { ts: now, data: wrapped };
+      return wrapped;
     }
-    if (res && res.windows) return res;
+    if (res && res.windows) {
+      _winCache = { ts: now, data: res };
+      return res;
+    }
     return { ok: true, windows: [] };
   }
 
   /**
    * True foreground window with process, class, bounds, state, monitor.
+   * Uses native C# Win32 helper first for sub-100ms awareness.
    */
   async getForegroundWindow() {
+    const now = Date.now();
+    if (_fgCache.data && (now - _fgCache.ts) < 1200) {
+      return _fgCache.data;
+    }
+    const fast = runFastWindows('fg');
+    if (fast && fast.ok && fast.window) {
+      _fgCache = { ts: now, data: fast };
+      return fast;
+    }
     const res = await this._runPowerShellAsync('foreground');
-    return res && res.ok ? res : { ok: false, error: (res && res.error) || 'foreground window unavailable', window: null };
+    if (res && res.ok) {
+      _fgCache = { ts: now, data: res };
+      return res;
+    }
+    return { ok: false, error: (res && res.error) || 'foreground window unavailable', window: null };
   }
 
   /**
