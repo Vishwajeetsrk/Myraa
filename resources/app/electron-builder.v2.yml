@@ -122,6 +122,16 @@ asarUnpack:
   - node_modules/@esbuild/**
   - node_modules/node-llama-cpp/**
 
+# Guarantee Express 4 transitive helpers exist outside app.asar where
+# electron-builder v25 occasionally fails to hoist call-bind-apply-helpers.
+extraResources:
+  - from: node_modules/call-bind-apply-helpers
+    to: node_modules/call-bind-apply-helpers
+  - from: node_modules/function-bind
+    to: node_modules/function-bind
+  - from: node_modules/es-errors
+    to: node_modules/es-errors
+
 # ── Compression ──────────────────────────────────────────────────────────────
 compression: maximum
 removePackageScripts: true
