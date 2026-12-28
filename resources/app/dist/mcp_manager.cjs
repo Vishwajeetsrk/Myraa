@@ -29,6 +29,7 @@ const PRESETS = [
   { id: 'time', transport: 'stdio', command: 'uvx mcp-server-time', vars: [], note: 'Official time/timezone server. Needs uv (uvx) installed.' },
   { id: 'sqlite', transport: 'stdio', command: 'uvx mcp-server-sqlite --db-path "{db}"', vars: ['db'], note: 'Official SQLite server - query one database file. Needs uv (uvx) installed.' },
   { id: 'rea', transport: 'stdio', command: 'npx -y rea-agents mcp', vars: [], note: 'REA - Reverse Engineer Anything (morluto/rea, MIT): real analysis of JS/Electron apps, native binaries, .NET assemblies and websites with evidence; pass absolute target paths per tool call. Needs Node 22+/npx.' },
+  { id: 'github-mcp', transport: 'stdio', command: 'docker run -i --rm -e GITHUB_PERSONAL_ACCESS_TOKEN ghcr.io/github/github-mcp-server', vars: [], note: 'Official GitHub MCP Server (github/github-mcp-server, Docker stdio). Requires Docker running and GITHUB_PERSONAL_ACCESS_TOKEN in env. Managed remote alternative: https://api.githubcopilot.com/mcp/ (OAuth/PAT, HTTP transport not yet implemented in MYRAA).' },
 ];
 
 function dataDir() {

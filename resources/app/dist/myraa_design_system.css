@@ -242,3 +242,118 @@
   font: 11px 'Segoe UI', system-ui, sans-serif;
   cursor: pointer;
 }
+
+/* =========================================================================
+ * Extended Design System Tokens (P0/P1 Upgrade)
+ * Typography, spacing, radius, shadows, motion, presence & accessibility
+ * ========================================================================= */
+:root {
+  --myraa-font-sans: 'Outfit', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --myraa-font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+  --myraa-text-xs: 11px;
+  --myraa-text-sm: 12.5px;
+  --myraa-text-base: 13.5px;
+  --myraa-text-lg: 16px;
+  --myraa-text-xl: 20px;
+
+  --myraa-space-1: 4px;
+  --myraa-space-2: 8px;
+  --myraa-space-3: 12px;
+  --myraa-space-4: 16px;
+  --myraa-space-5: 24px;
+  --myraa-space-6: 32px;
+
+  --myraa-radius-sm: 8px;
+  --myraa-radius-md: 12px;
+  --myraa-radius-lg: 18px;
+  --myraa-radius-pill: 999px;
+
+  --myraa-shadow-subtle: 0 2px 8px rgba(0, 0, 0, 0.25);
+  --myraa-shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.42);
+  --myraa-shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.62);
+
+  --myraa-dur-instant: 90ms;
+  --myraa-dur-fast: 160ms;
+  --myraa-dur-normal: 260ms;
+  --myraa-dur-slow: 420ms;
+  --myraa-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --myraa-info: #38cfff;
+  --myraa-active: #00e5ff;
+  --myraa-disabled: rgba(155, 168, 189, 0.4);
+}
+
+/* Unified Presence State colors on the global status strip dot */
+#myraa-unified-status .dot[data-state="IDLE"],
+#myraa-unified-status .dot[data-state="COMPLETED"] { background: var(--myraa-success); }
+#myraa-unified-status .dot[data-state="LISTENING"],
+#myraa-unified-status .dot[data-state="UNDERSTANDING"],
+#myraa-unified-status .dot[data-state="SPEAKING"] { background: var(--myraa-active); box-shadow: 0 0 8px var(--myraa-active); }
+#myraa-unified-status .dot[data-state="THINKING"],
+#myraa-unified-status .dot[data-state="WORKING"],
+#myraa-unified-status .dot[data-state="WAITING_FOR_PERMISSION"],
+#myraa-unified-status .dot[data-state="WAITING_FOR_USER"],
+#myraa-unified-status .dot[data-state="WARNING"] { background: var(--myraa-warning); }
+#myraa-unified-status .dot[data-state="ERROR"] { background: var(--myraa-danger); }
+#myraa-unified-status .dot[data-state="OFFLINE"],
+#myraa-unified-status .dot[data-state="PAUSED"],
+#myraa-unified-status .dot[data-state="CANCELLED"] { background: #64748b; }
+
+/* Keyboard selection highlight inside Command Palette */
+#myraa-command-palette .result.is-selected,
+#myraa-capability-center .result.is-selected {
+  border-color: var(--myraa-border-strong);
+  background: rgba(56, 207, 255, 0.14);
+}
+
+/* Skeleton shimmer (known-structure loading states only) */
+.myraa-skeleton {
+  border-radius: var(--myraa-radius-sm);
+  background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.11) 50%, rgba(255,255,255,0.04) 75%);
+  background-size: 200% 100%;
+  animation: myraaShimmer 1.4s ease-in-out infinite;
+}
+@keyframes myraaShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Actionable error & permission cards */
+.myraa-error-card {
+  padding: var(--myraa-space-3) var(--myraa-space-4);
+  border-radius: var(--myraa-radius-md);
+  border: 1px solid rgba(255, 95, 109, 0.42);
+  background: rgba(255, 95, 109, 0.1);
+  color: #fecaca;
+  font-size: var(--myraa-text-sm);
+  line-height: 1.5;
+}
+.myraa-perm-dialog {
+  padding: var(--myraa-space-4);
+  border-radius: var(--myraa-radius-lg);
+  border: 1px solid var(--myraa-border-strong);
+  background: var(--myraa-surface-2);
+  box-shadow: var(--myraa-shadow-modal);
+  color: var(--myraa-text);
+}
+
+/* Accessible focus-visible ring across all interactive shell controls */
+#myraa-command-palette *:focus-visible,
+#myraa-capability-center *:focus-visible,
+#myraa-settings-workspace *:focus-visible,
+#myraa-screen-hud *:focus-visible,
+.myraa-launch-btn:focus-visible {
+  outline: 2px solid var(--myraa-accent);
+  outline-offset: 2px;
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .myraa-skeleton,
+  #myraa-unified-status .dot {
+    animation: none !important;
+  }
+  * {
+    scroll-behavior: auto !important;
+  }
+}

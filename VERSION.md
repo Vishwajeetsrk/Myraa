@@ -1,7 +1,7 @@
 # Version
 
 **Current Version:** 9.8.2
-**Build:** 20261120.1
+**Build:** 20261228.1
 
 ## Release Strategy
 
@@ -29,4 +29,4 @@ Semantic Versioning (MAJOR.MINOR.PATCH)
 
 ## Build Metadata
 
-Generated: 2026-11-20T14:10:06.039Z
+Generated: 2026-12-28T08:44:51.525Z

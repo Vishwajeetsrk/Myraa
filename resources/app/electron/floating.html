@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MYRAA Floating Companion</title>
+<style>
+  :root {
+    --bg: rgba(16, 18, 24, 0.86);
+    --bg-strong: rgba(20, 23, 30, 0.94);
+    --surface: rgba(255, 255, 255, 0.06);
+    --surface-hover: rgba(255, 255, 255, 0.11);
+    --border: rgba(255, 255, 255, 0.11);
+    --border-accent: rgba(0, 229, 255, 0.42);
+    --text: #f3f6fa;
+    --text-soft: rgba(243, 246, 250, 0.68);
+    --text-dim: rgba(243, 246, 250, 0.45);
+    --cyan: #00e5ff;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --radius-lg: 24px;
+    --radius-pill: 999px;
+    --shadow: 0 24px 64px rgba(0, 0, 0, 0.58), 0 2px 10px rgba(0, 0, 0, 0.35);
+    --font: "Segoe UI", ui-sans-serif, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font);
+    overflow: hidden;
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .drag { -webkit-app-region: drag; }
+  .no-drag { -webkit-app-region: no-drag; }
+
+  .shell {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    backdrop-filter: blur(28px) saturate(1.25);
+    -webkit-backdrop-filter: blur(28px) saturate(1.25);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    transition: border-color 0.2s ease, border-radius 0.2s ease;
+    position: relative;
+  }
+
+  .shell.drag-over {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.35), var(--shadow);
+  }
+
+  body[data-mode="collapsed"] .shell {
+    border-radius: var(--radius-pill);
+    padding: 0 10px;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+
+  body[data-mode="expanded"] .shell,
+  body[data-mode="full"] .shell {
+    border-radius: var(--radius-lg);
+  }
+
+  /* ---- Collapsed Bar ---- */
+  .collapsed-bar {
+    display: none;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    gap: 8px;
+  }
+  body[data-mode="collapsed"] .collapsed-bar { display: flex; }
+  body[data-mode="collapsed"] .expanded-view { display: none; }
+
+  .drop-prompt {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: var(--radius-pill);
+    color: var(--text-soft);
+    font-size: 13px;
+    cursor: text;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .drop-prompt:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text);
+  }
+
+  .orb-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex: none;
+    background: radial-gradient(circle at 30% 30%, #fff 0%, #6ee7ff 38%, #0ea5e9 72%, #1d4ed8 100%);
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.65);
+  }
+
+  /* ---- Buttons ---- */
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid transparent;
+    background: var(--surface);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex: none;
+    transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease, color 0.16s ease;
+  }
+  .icon-btn:hover { background: var(--surface-hover); border-color: rgba(255, 255, 255, 0.16); }
+  .icon-btn:active { transform: scale(0.94); }
+  .icon-btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+  .icon-btn.primary {
+    background: #f5f7fa;
+    color: #101319;
+  }
+  .icon-btn.primary:hover { background: #ffffff; }
+  .icon-btn.active {
+    background: rgba(0, 229, 255, 0.18);
+    border-color: var(--border-accent);
+    color: var(--cyan);
+  }
+  .icon-btn.recording {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: rgba(239, 68, 68, 0.65);
+    color: #fca5a5;
+    animation: pulseRing 1.4s ease-in-out infinite;
+  }
+  .icon-btn svg { width: 16px; height: 16px; }
+
+  @keyframes pulseRing {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+    50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+  }
+
+  /* ---- Expanded View ---- */
+  .expanded-view {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    padding: 12px 14px 14px;
+    gap: 10px;
+    position: relative;
+  }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 28px;
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+  .brand-name {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--text-soft);
+  }
+  .hotkey-pill {
+    font-size: 10px;
+    font-family: "Cascadia Code", Consolas, monospace;
+    color: var(--text-dim);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+  .top-actions { display: flex; align-items: center; gap: 4px; }
+  .mini-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--text-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .mini-btn:hover { background: var(--surface-hover); color: var(--text); }
+  .mini-btn svg { width: 14px; height: 14px; }
+
+  /* ---- Avatar / Orb State Header ---- */
+  .orb-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 0 4px;
+  }
+  .myraa-orb {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    position: relative;
+    cursor: pointer;
+    background: radial-gradient(circle at 32% 28%, #fff7e6 0%, #f7b779 26%, #d96b43 56%, #1f2a44 86%, #0b1220 100%);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), inset 0 -10px 22px rgba(0, 0, 0, 0.35), 0 0 24px rgba(0, 229, 255, 0.12);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .myraa-orb:hover { transform: scale(1.04); }
+  .myraa-orb[data-state="LISTENING"] {
+    box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.4), 0 0 32px rgba(0, 229, 255, 0.45);
+    animation: orbBreathe 1.4s ease-in-out infinite;
+  }
+  .myraa-orb[data-state="THINKING"],
+  .myraa-orb[data-state="WORKING"] {
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.4), 0 0 30px rgba(245, 158, 11, 0.35);
+    animation: orbSpinPulse 1.8s linear infinite;
+  }
+  .myraa-orb[data-state="SPEAKING"] {
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.45), 0 0 32px rgba(16, 185, 129, 0.45);
+    animation: orbBreathe 0.9s ease-in-out infinite;
+  }
+  .myraa-orb[data-state="ERROR"] {
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.55), 0 0 28px rgba(239, 68, 68, 0.4);
+  }
+  .myraa-orb[data-state="PAUSED"] {
+    opacity: 0.7;
+  }
+
+  @keyframes orbBreathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.07); }
+  }
+  @keyframes orbSpinPulse {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    50% { transform: scale(1.04) rotate(12deg); }
+  }
+
+  .state-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-soft);
+    letter-spacing: 0.04em;
+  }
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+  }
+  .status-dot[data-state="LISTENING"] { background: var(--cyan); }
+  .status-dot[data-state="THINKING"],
+  .status-dot[data-state="WORKING"] { background: var(--amber); }
+  .status-dot[data-state="ERROR"] { background: var(--red); }
+  .status-dot[data-state="PAUSED"],
+  .status-dot[data-state="STOPPED"] { background: #64748b; }
+
+  .app-context-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 100%;
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 11px;
+    color: var(--text-soft);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* ---- Transcript ---- */
+  .transcript {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 6px 4px;
+    user-select: text;
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 94%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 94%, transparent 100%);
+  }
+  .transcript::-webkit-scrollbar { width: 4px; }
+  .transcript::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 4px; }
+
+  .msg {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .msg.assistant {
+    padding: 2px 4px;
+  }
+  .msg.assistant strong { color: #fff; font-weight: 600; }
+  .msg.user {
+    align-self: flex-end;
+    max-width: 88%;
+    padding: 8px 13px;
+    border-radius: 16px 16px 4px 16px;
+    background: rgba(255, 255, 255, 0.11);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    font-style: italic;
+    font-size: 13px;
+    color: #e9eef5;
+  }
+  .msg.system {
+    font-size: 11.5px;
+    color: var(--text-soft);
+    padding: 5px 10px;
+    border-radius: 10px;
+    background: rgba(0, 229, 255, 0.07);
+    border: 1px solid rgba(0, 229, 255, 0.18);
+  }
+  .msg.error {
+    font-size: 12px;
+    color: #fecaca;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.28);
+  }
+
+  /* ---- Live Captions Strip ---- */
+  .captions-strip {
+    display: none;
+    padding: 5px 10px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.32);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 12px;
+    color: var(--cyan);
+    max-height: 44px;
+    overflow: hidden;
+  }
+  .captions-strip.visible { display: block; }
+
+  /* ---- Attachments ---- */
+  .attachments {
+    display: none;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .attachments.has-items { display: flex; }
+  .att-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: rgba(0, 229, 255, 0.1);
+    border: 1px solid rgba(0, 229, 255, 0.28);
+    font-size: 11px;
+    color: var(--text);
+    max-width: 100%;
+  }
+  .att-chip button {
+    border: none;
+    background: transparent;
+    color: var(--text-soft);
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1;
+  }
+
+  /* ---- Active Task Controls ---- */
+  .task-controls {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+  }
+  .task-controls.visible { display: flex; }
+  .task-label { font-size: 11px; color: var(--text-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .task-btns { display: flex; gap: 4px; flex: none; }
+  .pill-btn {
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 3px 8px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .pill-btn:hover { background: rgba(255, 255, 255, 0.14); }
+  .pill-btn.danger { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+
+  /* ---- Contextual Chips ---- */
+  .context-chips {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .context-chips::-webkit-scrollbar { display: none; }
+  .ctx-chip {
+    flex: none;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-soft);
+    font-size: 11px;
+    padding: 4px 9px;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .ctx-chip:hover { background: rgba(0, 229, 255, 0.14); color: var(--text); border-color: var(--border-accent); }
+
+  /* ---- Bottom Composer + Pill Controls ---- */
+  .composer-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 6px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+  }
+  .composer-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    padding: 0 4px;
+    user-select: text;
+  }
+  .composer-input::placeholder { color: var(--text-dim); }
+
+  /* ---- Quick Action Popover (matches reference frame 62.6s) ---- */
+  .popover {
+    display: none;
+    position: absolute;
+    left: 14px;
+    bottom: 62px;
+    width: 248px;
+    padding: 6px;
+    border-radius: 16px;
+    background: rgba(24, 27, 34, 0.96);
+    backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    z-index: 20;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .popover.open { display: flex; }
+  .pop-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12.5px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .pop-item:hover { background: rgba(255, 255, 255, 0.09); }
+  .pop-item-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .pop-item svg { width: 15px; height: 15px; color: var(--text-soft); flex: none; }
+  .pop-sep { height: 1px; background: rgba(255, 255, 255, 0.09); margin: 4px 6px; }
+  .pop-badge { font-size: 10px; color: var(--cyan); font-family: monospace; }
+  .pop-select {
+    width: 100%;
+    margin: 2px 0 4px;
+    padding: 4px 6px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(0, 0, 0, 0.35);
+    color: var(--text);
+    font-size: 11px;
+  }
+
+  /* ---- Permissions & Drive Center Drawer ---- */
+  .drawer {
+    display: none;
+    position: absolute;
+    inset: 44px 10px 10px 10px;
+    border-radius: 18px;
+    background: rgba(16, 19, 26, 0.97);
+    backdrop-filter: blur(28px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    z-index: 30;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .drawer.open { display: flex; }
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .drawer-title { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: var(--cyan); }
+  .drawer-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 6px 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  }
+  .d-tab {
+    flex: 1;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-soft);
+    font-size: 11px;
+    padding: 5px 6px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .d-tab.active {
+    background: rgba(0, 229, 255, 0.14);
+    border-color: var(--border-accent);
+    color: var(--cyan);
+  }
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 12px;
+    user-select: text;
+  }
+  .drawer-body::-webkit-scrollbar { width: 4px; }
+  .drawer-body::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 4px; }
+  .d-card {
+    padding: 9px 10px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .d-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .d-bar { height: 5px; border-radius: 4px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+  .d-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #00e5ff, #0ea5e9); }
+  .d-meta { font-size: 10.5px; color: var(--text-soft); }
+  .perm-badge {
+    font-size: 10px;
+    font-family: monospace;
+    padding: 2px 7px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .perm-badge[data-val="ALLOWED"], .perm-badge[data-val="ON"] { border-color: rgba(16, 185, 129, 0.55); color: #6ee7b7; background: rgba(16, 185, 129, 0.12); }
+  .perm-badge[data-val="ASK"] { border-color: rgba(245, 158, 11, 0.55); color: #fcd34d; background: rgba(245, 158, 11, 0.12); }
+  .perm-badge[data-val="BLOCKED"], .perm-badge[data-val="OFF"] { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; background: rgba(239, 68, 68, 0.1); }
+  .perm-badge[data-val="READ_ONLY"] { border-color: rgba(0, 229, 255, 0.45); color: #67e8f9; background: rgba(0, 229, 255, 0.1); }
+  .d-input {
+    width: 100%;
+    padding: 6px 9px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(0, 0, 0, 0.35);
+    color: var(--text);
+    font-size: 11.5px;
+    outline: none;
+  }
+
+  button:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .myraa-orb, .icon-btn.recording {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+</head>
+<body data-mode="expanded">
+  <div class="shell" id="shell">
+    <!-- COLLAPSED FLOATING BAR -->
+    <div class="collapsed-bar drag">
+      <button class="icon-btn no-drag" id="btn-collapsed-plus" title="Quick Actions">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <div class="drop-prompt no-drag" id="collapsed-drop-trigger" title="Click to expand or drop files here">
+        <span class="orb-dot"></span>
+        <span id="collapsed-text">Drag &amp; drop files or Ctrl+Shift+A</span>
+      </div>
+      <button class="icon-btn no-drag" id="btn-collapsed-mic" title="Start / Stop Voice">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+      </button>
+      <button class="icon-btn primary no-drag" id="btn-collapsed-close" title="Hide MYRAA (keeps running tasks alive)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- EXPANDED COMPANION VIEW -->
+    <div class="expanded-view">
+      <div class="top-bar drag">
+        <div class="brand-row">
+          <span class="brand-name">MYRAA</span>
+          <span class="hotkey-pill">Ctrl+Shift+A</span>
+        </div>
+        <div class="top-actions no-drag">
+          <button class="mini-btn" id="btn-collapse" title="Collapse to floating bar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>
+          </button>
+          <button class="mini-btn" id="btn-open-main" title="Open full MYRAA 3D Workspace">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+          </button>
+          <button class="mini-btn" id="btn-hide-top" title="Hide floating assistant">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="orb-stage">
+        <div class="myraa-orb no-drag" id="myraa-orb" data-state="IDLE" title="Click to open full MYRAA 3D avatar workspace"></div>
+        <div class="state-line">
+          <span class="status-dot" id="status-dot" data-state="IDLE"></span>
+          <span id="state-text">Ready</span>
+        </div>
+        <div class="app-context-chip" id="app-context-chip" title="Detected foreground application">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          <span id="app-context-label">Detecting active window...</span>
+        </div>
+      </div>
+
+      <div class="transcript no-drag" id="transcript" aria-live="polite">
+        <div class="msg assistant">Ready whenever you are. Press <strong>Ctrl+Shift+A</strong> from anywhere on Windows, drop a file here, tap the microphone, or ask me to inspect your screen.</div>
+      </div>
+
+      <div class="captions-strip" id="captions-strip" aria-live="polite"></div>
+
+      <div class="attachments no-drag" id="attachments"></div>
+
+      <div class="task-controls no-drag" id="task-controls">
+        <span class="task-label" id="task-label">Task running...</span>
+        <div class="task-btns">
+          <button class="pill-btn" id="btn-pause">Pause</button>
+          <button class="pill-btn" id="btn-takeover">Take Over</button>
+          <button class="pill-btn danger" id="btn-stop">Stop</button>
+        </div>
+      </div>
+
+      <div class="context-chips no-drag" id="context-chips"></div>
+
+      <!-- QUICK ACTION & AUDIO POPOVER -->
+      <div class="popover no-drag" id="popover" role="menu">
+        <button class="pop-item" id="pop-captions">
+          <span class="pop-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M7 15h4M15 15h2M7 11h10"/></svg>
+            <span id="pop-captions-label">Turn OFF Captions</span>
+          </span>
+          <span class="pop-badge" id="pop-captions-state">ON</span>
+        </button>
+        <button class="pop-item" id="pop-mic">
+          <span class="pop-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+            <span>Microphone</span>
+          </span>
+          <span class="pop-badge" id="pop-mic-state">ON</span>
+        </button>
+        <select class="pop-select" id="mic-device-select" aria-label="Microphone device">
+          <option value="">Default microphone</option>
+        </select>
+        <button class="pop-item" id="pop-speaker">
+          <span class="pop-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            <span>Speaker (TTS)</span>
+          </span>
+          <span class="pop-badge" id="pop-speaker-state">ON</span>
+        </button>
+        <div class="pop-sep"></div>
+        <button class="pop-item" id="pop-upload">
+          <span class="pop-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Upload Images &amp; Files</span>
+          </span>
+        </button>
+        <button class="pop-item" id="pop-screen">
+          <span class="pop-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+            <span>Inspect Active Screen</span>
+          </span>
+        </button>
+        <button class="pop-item" id="pop-learn">
+          <span class="pop-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+            <span id="pop-learn-label">Start Learning Mode</span>
+          </span>
+          <span class="pop-badge" id="pop-learn-state">IDLE</span>
+        </button>
+        <button class="pop-item" id="pop-browser">
+          <span class="pop-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z"/></svg>
+            <span>Open Browser Agent</span>
+          </span>
+        </button>
+        <button class="pop-item" id="pop-drives">
+          <span class="pop-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="12" x2="2" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" y1="16" x2="6.01" y2="16"/><line x1="10" y1="16" x2="10.01" y2="16"/></svg>
+            <span>Check Drives &amp; Storage</span>
+          </span>
+        </button>
+        <button class="pop-item" id="pop-perm-center">
+          <span class="pop-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+            <span>Permissions &amp; Drives Center</span>
+          </span>
+        </button>
+        <button class="pop-item" id="pop-open-myraa">
+          <span class="pop-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 4.5v9L12 21l-9-4.5v-9L12 3Z"/></svg>
+            <span>Open Full MYRAA</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- PERMISSIONS & DRIVE CENTER DRAWER -->
+      <div class="drawer no-drag" id="drawer">
+        <div class="drawer-head">
+          <span class="drawer-title">SYSTEM &amp; PERMISSIONS CENTER</span>
+          <button class="mini-btn" id="drawer-close" title="Close drawer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="drawer-tabs">
+          <button class="d-tab active" data-dtab="drives">Drives</button>
+          <button class="d-tab" data-dtab="perms">Permissions</button>
+          <button class="d-tab" data-dtab="activity">Activity</button>
+          <button class="d-tab" data-dtab="apps">Apps &amp; CPU</button>
+        </div>
+        <div class="drawer-body" id="drawer-body"></div>
+      </div>
+
+      <!-- BOTTOM CONTROL PILL -->
+      <div class="composer-row no-drag">
+        <button class="icon-btn" id="btn-plus" title="Quick Actions &amp; Audio Menu" aria-haspopup="menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <input class="composer-input" id="composer-input" type="text" placeholder="Ask MYRAA or drop files..." autocomplete="off" />
+        <button class="icon-btn" id="btn-mic" title="Voice Input (STT)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        </button>
+        <button class="icon-btn primary" id="btn-action" title="Send or Close">
+          <svg id="btn-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="hidden-file-input" multiple hidden />
+
+<script>
+(() => {
+  'use strict';
+  const API = 'http://localhost:3000';
+  const api = window.myraaFloat || null;
+
+  const state = {
+    mode: 'expanded',
+    runtime: 'IDLE',
+    captionsOn: true,
+    micEnabled: true,
+    speakerOn: true,
+    learningActive: false,
+    listening: false,
+    paused: false,
+    foregroundApp: '',
+    foregroundTitle: '',
+    attachments: [],
+    recognition: null,
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const shell = $('shell');
+  const orb = $('myraa-orb');
+  const statusDot = $('status-dot');
+  const stateText = $('state-text');
+  const transcript = $('transcript');
+  const captionsStrip = $('captions-strip');
+  const attachmentsEl = $('attachments');
+  const taskControls = $('task-controls');
+  const taskLabel = $('task-label');
+  const composerInput = $('composer-input');
+  const popover = $('popover');
+  const btnPlus = $('btn-plus');
+  const btnMic = $('btn-mic');
+  const btnCollapsedMic = $('btn-collapsed-mic');
+  const btnAction = $('btn-action');
+  const btnActionIcon = $('btn-action-icon');
+  const contextChips = $('context-chips');
+  const appContextLabel = $('app-context-label');
+  const fileInput = $('hidden-file-input');
+
+  function setRuntimeState(next, label) {
+    state.runtime = next;
+    orb.dataset.state = next;
+    statusDot.dataset.state = next;
+    stateText.textContent = label || next.charAt(0) + next.slice(1).toLowerCase();
+  }
+
+  function addMessage(kind, text) {
+    const div = document.createElement('div');
+    div.className = 'msg ' + kind;
+    div.textContent = text;
+    transcript.appendChild(div);
+    transcript.scrollTop = transcript.scrollHeight;
+    return div;
+  }
+
+  function updateCaption(text) {
+    if (!state.captionsOn || !text) {
+      captionsStrip.classList.remove('visible');
+      return;
+    }
+    captionsStrip.textContent = text;
+    captionsStrip.classList.add('visible');
+  }
+
+  function speak(text) {
+    if (!state.speakerOn || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utt = new SpeechSynthesisUtterance(String(text).slice(0, 600));
+      utt.rate = 1.03;
+      utt.onstart = () => setRuntimeState('SPEAKING', 'Speaking...');
+      utt.onend = () => {
+        if (state.runtime === 'SPEAKING') setRuntimeState(state.learningActive ? 'WORKING' : 'IDLE', state.learningActive ? 'Learning Mode' : 'Ready');
+      };
+      window.speechSynthesis.speak(utt);
+    } catch {}
+  }
+
+  function setMode(mode) {
+    state.mode = mode;
+    document.body.dataset.mode = mode;
+    popover.classList.remove('open');
+    btnPlus.setAttribute('aria-expanded', 'false');
+    if (api) api.setMode(mode);
+    if (mode === 'expanded') setTimeout(() => composerInput.focus(), 120);
+  }
+
+  function updateActionIcon() {
+    const hasText = composerInput.value.trim().length > 0 || state.attachments.length > 0;
+    if (hasText) {
+      btnAction.title = 'Send to MYRAA';
+      btnActionIcon.innerHTML = '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>';
+    } else {
+      btnAction.title = 'Hide floating assistant';
+      btnActionIcon.innerHTML = '<path d="M18 6 6 18M6 6l12 12"/>';
+    }
+  }
+
+  function renderAttachments() {
+    attachmentsEl.innerHTML = '';
+    attachmentsEl.classList.toggle('has-items', state.attachments.length > 0);
+    state.attachments.forEach((att, idx) => {
+      const chip = document.createElement('span');
+      chip.className = 'att-chip';
+      const label = document.createElement('span');
+      label.textContent = att.name + ' (' + att.category + ')';
+      const rm = document.createElement('button');
+      rm.textContent = 'x';
+      rm.title = 'Remove attachment';
+      rm.onclick = () => {
+        state.attachments.splice(idx, 1);
+        renderAttachments();
+        updateActionIcon();
+      };
+      chip.appendChild(label);
+      chip.appendChild(rm);
+      attachmentsEl.appendChild(chip);
+    });
+    updateActionIcon();
+  }
+
+  function classifyLocally(file) {
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    if (['xlsx', 'xls', 'csv', 'ods'].includes(ext)) return 'Excel/Data';
+    if (['docx', 'doc', 'rtf'].includes(ext)) return 'Word';
+    if (['pptx', 'ppt'].includes(ext)) return 'PowerPoint';
+    if (['pdf'].includes(ext)) return 'PDF';
+    if (['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'].includes(ext)) return 'Image';
+    if (['mp4', 'mov', 'avi', 'mkv', 'webm'].includes(ext)) return 'Video';
+    if (['mp3', 'wav', 'm4a', 'ogg'].includes(ext)) return 'Audio';
+    if (['zip', 'rar', '7z', 'tar', 'gz'].includes(ext)) return 'Archive';
+    if (['js', 'cjs', 'ts', 'tsx', 'py', 'json', 'html', 'css', 'md'].includes(ext)) return 'Code';
+    return 'File';
+  }
+
+  async function handleFiles(fileList) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    if (state.mode === 'collapsed') setMode('expanded');
+    setRuntimeState('WORKING', 'Inspecting files...');
+    for (const file of files) {
+      const category = classifyLocally(file);
+      const entry = {
+        name: file.name,
+        size: file.size,
+        type: file.type || 'application/octet-stream',
+        category,
+        path: file.path || null,
+      };
+      state.attachments.push(entry);
+      renderAttachments();
+      try {
+        await fetch(API + '/api/multimodal/files/classify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fileName: file.name, filePath: file.path || file.name, mimeType: entry.type, size: file.size }),
+        });
+      } catch {}
+    }
+    addMessage('system', 'Attached ' + files.length + ' file(s): ' + files.map(f => f.name + ' [' + classifyLocally(f) + ']').join(', '));
+    setRuntimeState('IDLE', 'Ready');
+  }
+
+  async function tryLocalCommand(text) {
+    const low = String(text || '').toLowerCase().trim();
+    if (/^(check|show|list)\s+(my\s+)?drives/.test(low)) {
+      const r = await fetch(API + '/api/drive-agent/drives').then(x => x.json());
+      if (r.ok) {
+        addMessage('assistant', 'Accessible Drives:\n' + r.drives.map(v => v.drive + ' (' + v.label + ') — ' + v.usedGB + ' / ' + v.capacityGB + ' GB used, ' + v.freeGB + ' GB free [' + v.filesystem + ']').join('\n'));
+        return true;
+      }
+    }
+    if (/^(show|open)\s+permissions/.test(low)) {
+      openDrawer('perms');
+      addMessage('system', 'Opened Permissions & Drives Center.');
+      return true;
+    }
+    if (/open\s+control\s+panel/.test(low)) {
+      await fetch(API + '/api/drive-agent/control-panel/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ applet: 'home' }) });
+      addMessage('assistant', 'Opened Windows Control Panel.');
+      return true;
+    }
+    const setMatch = low.match(/open\s+(wifi|wi-fi|bluetooth|display|sound|notifications|apps|privacy|storage|power|update|network|accessibility|personalization|system)\s*(settings)?/);
+    if (setMatch) {
+      const sec = setMatch[1] === 'wi-fi' ? 'wifi' : setMatch[1];
+      const r = await fetch(API + '/api/drive-agent/settings/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ section: sec }) }).then(x => x.json());
+      addMessage('assistant', r.ok ? 'Opened Windows Settings (' + r.uri + ').' : 'Failed to open settings.');
+      return true;
+    }
+    if (/slowing down|high cpu|high ram|top processes/.test(low)) {
+      const r = await fetch(API + '/api/drive-agent/processes?limit=8').then(x => x.json());
+      if (r.ok) {
+        addMessage('assistant', 'Top Memory Processes:\n' + r.processes.map(p => p.ProcessName + ' (PID ' + p.Id + ') — ' + p.MemoryMB + ' MB').join('\n'));
+        return true;
+      }
+    }
+    if (/^(what is this|selected file|what('s| is) selected)/.test(low)) {
+      const r = await fetch(API + '/api/drive-agent/explorer/selection').then(x => x.json());
+      if (r.ok && r.windows && r.windows.length) {
+        const lines = r.windows.map(w => w.folder + (w.selected && w.selected.length ? '\n  Selected: ' + w.selected.join(', ') : ' (no item selected)'));
+        addMessage('assistant', 'File Explorer Context:\n' + lines.join('\n'));
+      } else {
+        addMessage('assistant', 'No open File Explorer window detected right now.');
+      }
+      return true;
+    }
+    const anaMatch = low.match(/^(analyze|scan)\s+([a-z]:\\?)/i);
+    if (anaMatch) {
+      const p = anaMatch[2].endsWith('\\') ? anaMatch[2] : anaMatch[2] + '\\';
+      setRuntimeState('WORKING', 'Analyzing ' + p + '...');
+      const r = await fetch(API + '/api/drive-agent/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: p, maxDepth: 3, maxFiles: 6000 }) }).then(x => x.json());
+      if (r.ok) {
+        addMessage('assistant', p + ' Read-Only Analysis (' + r.filesScanned + ' files, ' + r.totalGB + ' GB):\nTop folders: ' + r.largestFolders.slice(0, 5).map(f => f.name + ' (' + f.sizeMB + ' MB)').join(', ') + '\nHigh-confidence temp/bak: ' + r.cleanupCandidates.HIGH_CONFIDENCE.length + ' item(s). Zero files were deleted.');
+        return true;
+      }
+    }
+    return false;
+  }
+
+  async function sendPrompt(rawText) {
+    const text = String(rawText || '').trim();
+    if (!text && state.attachments.length === 0) return;
+    const contextParts = [];
+    if (state.foregroundApp) {
+      contextParts.push('[Active Windows App: ' + state.foregroundApp + (state.foregroundTitle ? ' - ' + state.foregroundTitle : '') + ']');
+    }
+    if (state.attachments.length > 0) {
+      contextParts.push('[Attached Files: ' + state.attachments.map(a => a.name + ' (' + a.category + (a.path ? ', ' + a.path : '') + ')').join('; ') + ']');
+    }
+    const displayText = text || ('Analyze attached: ' + state.attachments.map(a => a.name).join(', '));
+    addMessage('user', displayText);
+    updateCaption(displayText);
+    composerInput.value = '';
+    const hadAttachments = state.attachments.length > 0;
+    state.attachments = [];
+    renderAttachments();
+    updateActionIcon();
+
+    setRuntimeState('THINKING', 'Thinking...');
+    taskControls.classList.add('visible');
+    taskLabel.textContent = 'Processing request...';
+
+    try {
+      if (!hadAttachments) {
+        const handled = await tryLocalCommand(displayText);
+        if (handled) {
+          setRuntimeState('SUCCESS', 'Done');
+          setTimeout(() => { if (state.runtime === 'SUCCESS') setRuntimeState(state.learningActive ? 'WORKING' : 'IDLE', state.learningActive ? 'Learning Mode' : 'Ready'); }, 2000);
+          return;
+        }
+      }
+      const payload = {
+        message: (contextParts.length ? contextParts.join(' ') + '\n' : '') + displayText,
+        source: 'floating-companion',
+      };
+      const res = await fetch(API + '/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      const reply = data.reply || data.response || data.message || data.text || (data.error ? 'Error: ' + data.error : 'Completed.');
+      addMessage('assistant', reply);
+      updateCaption(reply.slice(0, 140));
+      setRuntimeState('SUCCESS', 'Done');
+      speak(reply);
+      setTimeout(() => {
+        if (state.runtime === 'SUCCESS') setRuntimeState(state.learningActive ? 'WORKING' : 'IDLE', state.learningActive ? 'Learning Mode' : 'Ready');
+      }, 2200);
+    } catch (err) {
+      addMessage('error', 'Could not reach MYRAA backend on localhost:3000 (' + err.message + ')');
+      setRuntimeState('ERROR', 'Backend offline');
+    } finally {
+      if (!state.learningActive) taskControls.classList.remove('visible');
+    }
+  }
+
+  function renderContextChips(appName) {
+    const lower = String(appName || '').toLowerCase();
+    let chips = [];
+    if (lower.includes('excel')) {
+      chips = ['Analyze Excel', 'Find Errors', 'Create Formula', 'Summarize Workbook'];
+    } else if (lower.includes('chrome') || lower.includes('edge') || lower.includes('firefox') || lower.includes('brave')) {
+      chips = ['Summarize Page', 'Find Company', 'Extract Contacts', 'Open Maps'];
+    } else if (lower.includes('word')) {
+      chips = ['Improve Writing', 'Format Document', 'Summarize', 'Convert to PDF'];
+    } else if (lower.includes('powerpoint')) {
+      chips = ['Improve Slide', 'Fix Design', 'Summarize Deck'];
+    } else if (lower.includes('code') || lower.includes('cursor')) {
+      chips = ['Explain File', 'Fix Errors', 'Review Changes'];
+    } else {
+      chips = ['What am I looking at?', 'Inspect Screen', 'Start Learning Mode'];
+    }
+    contextChips.innerHTML = '';
+    chips.forEach(label => {
+      const btn = document.createElement('button');
+      btn.className = 'ctx-chip';
+      btn.textContent = label;
+      btn.onclick = () => {
+        if (label === 'Inspect Screen') return inspectActiveScreen();
+        if (label === 'Start Learning Mode') return toggleLearningMode();
+        sendPrompt(label);
+      };
+      contextChips.appendChild(btn);
+    });
+  }
+
+  async function pollForeground() {
+    try {
+      const res = await fetch(API + '/api/desktop/foreground');
+      if (!res.ok) return;
+      const d = await res.json();
+      const win = d.window || d.foreground || d;
+      const appName = win.app || win.processName || win.process || '';
+      const title = win.title || '';
+      if (appName || title) {
+        const changed = appName !== state.foregroundApp;
+        state.foregroundApp = appName;
+        state.foregroundTitle = title;
+        appContextLabel.textContent = appName + (title ? ' - ' + title.slice(0, 32) : '');
+        if (changed) renderContextChips(appName);
+      }
+    } catch {
+      appContextLabel.textContent = 'Desktop ready (backend offline)';
+    }
+  }
+
+  async function pollLearningStatus() {
+    try {
+      const res = await fetch(API + '/api/teach/passive/status');
+      if (!res.ok) return;
+      const d = await res.json();
+      state.learningActive = Boolean(d.isActive);
+      $('pop-learn-label').textContent = state.learningActive ? 'Stop Learning Mode' : 'Start Learning Mode';
+      $('pop-learn-state').textContent = state.learningActive ? 'REC' : 'IDLE';
+      if (state.learningActive) {
+        taskControls.classList.add('visible');
+        taskLabel.textContent = 'Learning Mode active (' + (d.eventCount || 0) + ' actions)';
+      }
+    } catch {}
+  }
+
+  async function inspectActiveScreen() {
+    popover.classList.remove('open');
+    setRuntimeState('WORKING', 'Inspecting screen...');
+    try {
+      await fetch(API + '/api/desktop/capture', { method: 'POST' });
+      addMessage('system', 'Captured active screen for ' + (state.foregroundApp || 'desktop') + '.');
+      await sendPrompt('What am I looking at on my current screen?');
+    } catch (err) {
+      addMessage('error', 'Screen capture failed: ' + err.message);
+      setRuntimeState('ERROR', 'Capture failed');
+    }
+  }
+
+  async function toggleLearningMode() {
+    popover.classList.remove('open');
+    try {
+      if (state.learningActive) {
+        const res = await fetch(API + '/api/teach/passive/stop', { method: 'POST' });
+        const d = await res.json();
+        state.learningActive = false;
+        taskControls.classList.remove('visible');
+        addMessage('system', 'Learning Mode stopped.' + (d.workflow ? ' Workflow saved: ' + d.workflow.name : ''));
+        setRuntimeState('IDLE', 'Ready');
+      } else {
+        await fetch(API + '/api/teach/passive/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sessionName: 'Floating_Session_' + Date.now() }),
+        });
+        state.learningActive = true;
+        taskControls.classList.add('visible');
+        taskLabel.textContent = 'Learning Mode active (password fields shielded)';
+        addMessage('system', 'Learning Mode started. Perform your workflow; password fields are automatically redacted.');
+        setRuntimeState('WORKING', 'Learning Mode');
+      }
+      pollLearningStatus();
+    } catch (err) {
+      addMessage('error', 'Learning Mode toggle failed: ' + err.message);
+    }
+  }
+
+  function toggleVoice() {
+    if (!state.micEnabled) {
+      addMessage('system', 'Microphone is muted. Enable it from the + menu.');
+      return;
+    }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      addMessage('error', 'Speech recognition is unavailable in this runtime.');
+      return;
+    }
+    if (state.listening && state.recognition) {
+      state.recognition.stop();
+      return;
+    }
+    if (state.mode === 'collapsed') setMode('expanded');
+    const rec = new SR();
+    state.recognition = rec;
+    rec.continuous = false;
+    rec.interimResults = true;
+    rec.lang = 'en-IN';
+    rec.onstart = () => {
+      state.listening = true;
+      btnMic.classList.add('recording');
+      btnCollapsedMic.classList.add('recording');
+      setRuntimeState('LISTENING', 'Listening...');
+      updateCaption('Listening...');
+    };
+    rec.onresult = (event) => {
+      let interim = '';
+      let finalText = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const chunk = event.results[i][0].transcript;
+        if (event.results[i].isFinal) finalText += chunk;
+        else interim += chunk;
+      }
+      if (interim) updateCaption(interim);
+      if (finalText.trim()) {
+        composerInput.value = finalText.trim();
+        updateActionIcon();
+        sendPrompt(finalText.trim());
+      }
+    };
+    rec.onerror = (ev) => {
+      addMessage('error', 'Voice input error: ' + ev.error);
+      setRuntimeState('ERROR', 'Mic error');
+    };
+    rec.onend = () => {
+      state.listening = false;
+      btnMic.classList.remove('recording');
+      btnCollapsedMic.classList.remove('recording');
+      if (state.runtime === 'LISTENING') setRuntimeState('IDLE', 'Ready');
+    };
+    try { rec.start(); } catch {}
+  }
+
+  async function loadAudioDevices() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const sel = $('mic-device-select');
+      const inputs = devices.filter(d => d.kind === 'audioinput');
+      sel.innerHTML = '<option value="">Default microphone</option>';
+      inputs.forEach((d, i) => {
+        const opt = document.createElement('option');
+        opt.value = d.deviceId;
+        opt.textContent = d.label || ('Microphone ' + (i + 1));
+        sel.appendChild(opt);
+      });
+    } catch {}
+  }
+
+  // ---- Wire Events ----
+  btnPlus.onclick = (e) => {
+    e.stopPropagation();
+    const isOpen = popover.classList.toggle('open');
+    btnPlus.setAttribute('aria-expanded', String(isOpen));
+    if (isOpen) loadAudioDevices();
+  };
+  document.addEventListener('click', (e) => {
+    if (!popover.contains(e.target) && e.target !== btnPlus) {
+      popover.classList.remove('open');
+      btnPlus.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  $('pop-captions').onclick = () => {
+    state.captionsOn = !state.captionsOn;
+    $('pop-captions-label').textContent = state.captionsOn ? 'Turn OFF Captions' : 'Turn ON Captions';
+    $('pop-captions-state').textContent = state.captionsOn ? 'ON' : 'OFF';
+    if (!state.captionsOn) captionsStrip.classList.remove('visible');
+  };
+  $('pop-mic').onclick = () => {
+    state.micEnabled = !state.micEnabled;
+    $('pop-mic-state').textContent = state.micEnabled ? 'ON' : 'OFF';
+  };
+  $('pop-speaker').onclick = () => {
+    state.speakerOn = !state.speakerOn;
+    $('pop-speaker-state').textContent = state.speakerOn ? 'ON' : 'OFF';
+    if (!state.speakerOn && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+  };
+  $('pop-upload').onclick = () => { popover.classList.remove('open'); fileInput.click(); };
+  $('pop-screen').onclick = inspectActiveScreen;
+  $('pop-learn').onclick = toggleLearningMode;
+  $('pop-browser').onclick = async () => {
+    popover.classList.remove('open');
+    try {
+      await fetch(API + '/api/browser/start', { method: 'POST' });
+      addMessage('system', 'Browser Agent started.');
+    } catch (err) {
+      addMessage('error', 'Browser Agent start failed: ' + err.message);
+    }
+  };
+  // ---- Permissions & Drive Center Drawer ----
+  const drawer = $('drawer');
+  const drawerBody = $('drawer-body');
+  let activeDrawerTab = 'drives';
+
+  function openDrawer(tab) {
+    activeDrawerTab = tab || activeDrawerTab;
+    drawer.classList.add('open');
+    document.querySelectorAll('.d-tab').forEach(b => b.classList.toggle('active', b.dataset.dtab === activeDrawerTab));
+    loadDrawerTab(activeDrawerTab);
+  }
+
+  $('drawer-close').onclick = () => drawer.classList.remove('open');
+  document.querySelectorAll('.d-tab').forEach(b => {
+    b.onclick = () => openDrawer(b.dataset.dtab);
+  });
+  $('pop-perm-center').onclick = () => {
+    popover.classList.remove('open');
+    openDrawer('perms');
+  };
+
+  async function loadDrawerTab(tab) {
+    drawerBody.innerHTML = '<div class="d-meta">Loading...</div>';
+    try {
+      if (tab === 'drives') {
+        const d = await fetch(API + '/api/drive-agent/drives').then(r => r.json());
+        if (!d.ok) { drawerBody.innerHTML = '<div class="d-meta">Error: ' + (d.error || 'failed') + '</div>'; return; }
+        drawerBody.innerHTML = '';
+        (d.drives || []).forEach(v => {
+          const pct = v.capacityGB > 0 ? Math.min(100, Math.round((v.usedGB / v.capacityGB) * 100)) : 0;
+          const card = document.createElement('div');
+          card.className = 'd-card';
+          card.innerHTML = '<div class="d-row"><strong>' + v.drive + ' ' + v.label + '</strong><span class="d-meta">' + v.filesystem + ' | ' + pct + '%</span></div>' +
+            '<div class="d-bar"><i style="width:' + pct + '%"></i></div>' +
+            '<div class="d-meta">' + v.usedGB + ' GB used / ' + v.freeGB + ' GB free of ' + v.capacityGB + ' GB</div>' +
+            '<div class="task-btns"></div>';
+          const btns = card.querySelector('.task-btns');
+          const bOpen = document.createElement('button');
+          bOpen.className = 'pill-btn'; bOpen.textContent = 'Open';
+          bOpen.onclick = () => fetch(API + '/api/drive-agent/file/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: v.root || (v.drive + '\\') }) });
+          const bAna = document.createElement('button');
+          bAna.className = 'pill-btn'; bAna.textContent = 'Analyze';
+          bAna.onclick = () => { drawer.classList.remove('open'); sendPrompt('analyze ' + v.drive + '\\'); };
+          btns.append(bOpen, bAna);
+          drawerBody.appendChild(card);
+        });
+      } else if (tab === 'perms') {
+        const d = await fetch(API + '/api/drive-agent/permissions').then(r => r.json());
+        const cycle = ['BLOCKED', 'ASK', 'ALLOWED'];
+        drawerBody.innerHTML = '';
+        const resetBtn = document.createElement('button');
+        resetBtn.className = 'pill-btn'; resetBtn.textContent = 'Reset to Safe Defaults';
+        resetBtn.onclick = async () => { await fetch(API + '/api/drive-agent/permissions/reset', { method: 'POST' }); loadDrawerTab('perms'); };
+        drawerBody.appendChild(resetBtn);
+        Object.entries(d.permissions || {}).forEach(([k, val]) => {
+          const row = document.createElement('div');
+          row.className = 'd-card';
+          const inner = document.createElement('div');
+          inner.className = 'd-row';
+          const lbl = document.createElement('span');
+          lbl.textContent = k;
+          const badge = document.createElement('button');
+          badge.className = 'perm-badge';
+          badge.dataset.val = val;
+          badge.textContent = val;
+          badge.onclick = async () => {
+            const idx = cycle.indexOf(val);
+            const next = idx >= 0 ? cycle[(idx + 1) % cycle.length] : (val === 'ON' ? 'OFF' : 'ON');
+            await fetch(API + '/api/drive-agent/permissions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ [k]: next }) });
+            loadDrawerTab('perms');
+          };
+          inner.append(lbl, badge);
+          row.appendChild(inner);
+          drawerBody.appendChild(row);
+        });
+      } else if (tab === 'activity') {
+        const [a, m] = await Promise.all([
+          fetch(API + '/api/drive-agent/audit?limit=30').then(r => r.json()),
+          fetch(API + '/api/drive-agent/manifests?limit=15').then(r => r.json()),
+        ]);
+        drawerBody.innerHTML = '';
+        if (m.manifests && m.manifests.length) {
+          const hdr = document.createElement('div'); hdr.className = 'd-meta'; hdr.textContent = 'REVERSIBLE OPERATIONS';
+          drawerBody.appendChild(hdr);
+          m.manifests.slice(0, 6).forEach(op => {
+            const c = document.createElement('div'); c.className = 'd-card';
+            const r = document.createElement('div'); r.className = 'd-row';
+            const t = document.createElement('span'); t.textContent = op.action + (op.undone ? ' (undone)' : '');
+            r.appendChild(t);
+            if (!op.undone) {
+              const u = document.createElement('button'); u.className = 'pill-btn'; u.textContent = 'Undo';
+              u.onclick = async () => {
+                const ur = await fetch(API + '/api/drive-agent/undo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ opId: op.opId }) }).then(x => x.json());
+                addMessage(ur.ok ? 'system' : 'error', ur.ok ? (ur.note || ('Undid ' + op.opId)) : (ur.error || 'Undo failed'));
+                loadDrawerTab('activity');
+              };
+              r.appendChild(u);
+            }
+            const meta = document.createElement('div'); meta.className = 'd-meta';
+            meta.textContent = (op.source || op.target || '') + (op.destination ? ' -> ' + op.destination : '');
+            c.append(r, meta);
+            drawerBody.appendChild(c);
+          });
+        }
+        const ah = document.createElement('div'); ah.className = 'd-meta'; ah.textContent = 'AUDIT LOG';
+        drawerBody.appendChild(ah);
+        (a.events || []).slice(0, 20).forEach(ev => {
+          const c = document.createElement('div'); c.className = 'd-card';
+          c.innerHTML = '<div class="d-row"><strong>' + ev.action + '</strong><span class="d-meta">' + ev.result + '</span></div>' +
+            '<div class="d-meta">' + (ev.target || ev.source || '') + '</div>';
+          drawerBody.appendChild(c);
+        });
+      } else if (tab === 'apps') {
+        const p = await fetch(API + '/api/drive-agent/processes?limit=12').then(r => r.json());
+        drawerBody.innerHTML = '';
+        const sInput = document.createElement('input');
+        sInput.className = 'd-input'; sInput.placeholder = 'Search installed apps...';
+        const resultsDiv = document.createElement('div');
+        sInput.onkeydown = async (e) => {
+          if (e.key !== 'Enter') return;
+          const ar = await fetch(API + '/api/drive-agent/apps?q=' + encodeURIComponent(sInput.value)).then(r => r.json());
+          resultsDiv.innerHTML = '';
+          (ar.apps || []).slice(0, 12).forEach(app => {
+            const ac = document.createElement('div'); ac.className = 'd-card';
+            ac.innerHTML = '<strong>' + app.name + '</strong><span class="d-meta">' + (app.version || '') + ' | ' + (app.publisher || '') + '</span>';
+            resultsDiv.appendChild(ac);
+          });
+        };
+        drawerBody.append(sInput, resultsDiv);
+        const ph = document.createElement('div'); ph.className = 'd-meta'; ph.textContent = 'TOP MEMORY PROCESSES';
+        drawerBody.appendChild(ph);
+        (p.processes || []).forEach(proc => {
+          const pc = document.createElement('div'); pc.className = 'd-card';
+          pc.innerHTML = '<div class="d-row"><span>' + proc.ProcessName + '</span><span class="d-meta">' + proc.MemoryMB + ' MB (PID ' + proc.Id + ')</span></div>';
+          drawerBody.appendChild(pc);
+        });
+      }
+    } catch (err) {
+      drawerBody.innerHTML = '<div class="d-meta">Could not reach backend: ' + err.message + '</div>';
+    }
+  }
+
+  $('pop-drives').onclick = async () => {
+    popover.classList.remove('open');
+    setRuntimeState('WORKING', 'Checking drives...');
+    try {
+      const res = await fetch(API + '/api/drive-agent/drives');
+      const d = await res.json();
+      if (d.ok && Array.isArray(d.drives)) {
+        const summary = d.drives.map(v => v.drive + ' (' + v.label + ') — ' + v.usedGB + ' GB used / ' + v.freeGB + ' GB free of ' + v.capacityGB + ' GB [' + v.filesystem + ']').join('\n');
+        addMessage('assistant', 'Accessible Drives:\n' + summary);
+        setRuntimeState('SUCCESS', 'Drives scanned');
+      } else {
+        addMessage('error', 'Drive scan returned: ' + (d.error || 'unknown error'));
+        setRuntimeState('ERROR', 'Scan failed');
+      }
+    } catch (err) {
+      addMessage('error', 'Drive scan failed: ' + err.message);
+      setRuntimeState('ERROR', 'Backend offline');
+    }
+  };
+  $('pop-open-myraa').onclick = () => { popover.classList.remove('open'); if (api) api.openMain(); };
+
+  fileInput.onchange = (e) => { handleFiles(e.target.files); e.target.value = ''; };
+  btnMic.onclick = toggleVoice;
+  btnCollapsedMic.onclick = toggleVoice;
+  $('btn-collapsed-plus').onclick = () => { setMode('expanded'); setTimeout(() => popover.classList.add('open'), 100); };
+  $('collapsed-drop-trigger').onclick = () => setMode('expanded');
+  $('btn-collapsed-close').onclick = () => { if (api) api.hide(); };
+  $('btn-collapse').onclick = () => setMode('collapsed');
+  $('btn-hide-top').onclick = () => { if (api) api.hide(); };
+  $('btn-open-main').onclick = () => { if (api) api.openMain(); };
+  orb.onclick = () => { if (api) api.openMain(); };
+
+  btnAction.onclick = () => {
+    if (composerInput.value.trim() || state.attachments.length > 0) sendPrompt(composerInput.value);
+    else if (api) api.hide();
+  };
+  composerInput.addEventListener('input', updateActionIcon);
+  composerInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendPrompt(composerInput.value);
+    } else if (e.key === 'Escape') {
+      if (popover.classList.contains('open')) popover.classList.remove('open');
+      else setMode('collapsed');
+    }
+  });
+
+  // Task Controls (Pause / Take Over / Stop)
+  $('btn-pause').onclick = async () => {
+    state.paused = !state.paused;
+    $('btn-pause').textContent = state.paused ? 'Resume' : 'Pause';
+    setRuntimeState(state.paused ? 'PAUSED' : 'WORKING', state.paused ? 'Paused' : 'Resumed');
+    try { await fetch(API + (state.paused ? '/api/cognition/pause' : '/api/cognition/resume'), { method: 'POST' }); } catch {}
+  };
+  $('btn-takeover').onclick = async () => {
+    state.paused = true;
+    $('btn-pause').textContent = 'Resume';
+    setRuntimeState('PAUSED', 'User in control');
+    addMessage('system', 'Takeover active. MYRAA paused automation and will wait until you say Continue.');
+    try { await fetch(API + '/api/cognition/pause', { method: 'POST' }); } catch {}
+  };
+  $('btn-stop').onclick = async () => {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    if (state.recognition && state.listening) state.recognition.stop();
+    if (state.learningActive) {
+      try { await fetch(API + '/api/teach/passive/stop', { method: 'POST' }); } catch {}
+      state.learningActive = false;
+    }
+    taskControls.classList.remove('visible');
+    setRuntimeState('STOPPED', 'Stopped');
+    addMessage('system', 'Stopped active automation.');
+  };
+
+  // Drag & Drop anywhere on floating shell
+  ['dragenter', 'dragover'].forEach(ev => {
+    shell.addEventListener(ev, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      shell.classList.add('drag-over');
+    });
+  });
+  ['dragleave', 'drop'].forEach(ev => {
+    shell.addEventListener(ev, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      shell.classList.remove('drag-over');
+    });
+  });
+  shell.addEventListener('drop', (e) => {
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+      handleFiles(e.dataTransfer.files);
+    }
+  });
+
+  if (api && api.onModeChanged) {
+    api.onModeChanged((m) => {
+      if (m && m.mode) {
+        state.mode = m.mode;
+        document.body.dataset.mode = m.mode;
+      }
+    });
+  }
+  if (api && api.onToggleFocus) {
+    api.onToggleFocus(() => {
+      if (state.mode === 'expanded') setTimeout(() => composerInput.focus(), 80);
+    });
+  }
+
+  renderContextChips('');
+  pollForeground();
+  pollLearningStatus();
+  setInterval(pollForeground, 3500);
+  setInterval(pollLearningStatus, 5000);
+})();
+</script>
+</body>
+</html>

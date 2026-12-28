@@ -5186,6 +5186,13 @@ async function startServer() {
     console.warn("[Server] Could not mount evidence_routes.cjs:", e.message);
   }
   try {
+    const windowsDriveRoutes = require(import_path2.default.join(__dirname, "windows_drive_routes.cjs"));
+    app.use(windowsDriveRoutes);
+    console.log("[Server] Successfully mounted windows_drive_routes.cjs");
+  } catch(e) {
+    console.warn("[Server] Could not mount windows_drive_routes.cjs:", e.message);
+  }
+  try {
     const reaRoutes = require(import_path2.default.join(__dirname, "rea_routes.cjs"));
     app.use(reaRoutes);
     console.log("[Server] Successfully mounted rea_routes.cjs (Reverse Engineer Anything)");

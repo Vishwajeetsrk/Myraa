@@ -1,5 +1,13 @@
 # MYRAA AI OS -- Autonomous 3D Desktop Operating System
 
+> **v9.8.2 Release (2026-12-28).** Added:
+> - **Native Floating Desktop AI Companion (`Ctrl+Shift+A`)** (`resources/app/electron/floating.html`, `floating-preload.cjs`): frameless translucent floating bar + expanded companion panel with real orb states, live STT/TTS captions, drag-and-drop file intelligence, quick action popover, and in-panel **System & Permissions Center** drawer (`Drives`, `Permissions`, `Activity` with Undo, `Apps & CPU`).
+> - **Windows File, Drive & System Control Agent** (`/api/drive-agent/*`): real drive discovery (`C:`, `D:`, `E:`, external/USB), OS/CPU/RAM/GPU info, installed apps registry inventory, startup apps, top processes, bounded search, read-only storage analysis, progressive SHA-256 duplicate detection, operation manifests with undo, permission-gated Windows Recycle Bin deletion (default `BLOCKED`), static `.zip` archive & Authenticode installer inspection, Windows Settings (`ms-settings:*`) & Control Panel launchers.
+> - **Background Metadata Indexer (`fs.watch`) & Live File Explorer Selection Awareness**: offline metadata indexing with pause/resume/clear and live selected-item context via `Shell.Application`.
+> - **UI Design System & Accessibility Upgrade**: extended design tokens, presence state dots, keyboard-navigable `Ctrl+K` Command Palette with direct drive/system commands, `focus-visible` outlines, and `prefers-reduced-motion` support.
+> - **New Skills & MCP Preset**: installed `react-bits` (`DavidHDev/react-bits`), mirrored `ponytail` (`DietrichGebert/ponytail`), and added official `github-mcp` Docker stdio preset (`ghcr.io/github/github-mcp-server`) to `mcp_manager.cjs`.
+> - **Leaner Installer**: `MYRAA-Setup-9.8.2.exe` (`229.7 MB`, down from ~322 MB) and `MYRAA-Portable-9.8.2.exe` (`223.7 MB`).
+>
 > **v9.8.x backend surfaces (2026-11-20).** New backend routes: `/api/excel` (live Excel COM),
 > `/api/vba` (macro review), `/api/client-discovery`, `/api/workflow-skills`, `/api/skill-replay`,
 > `/api/cross-app`, `/api/legal-research`, `/api/background-research`, `/api/system-control`,
@@ -16,7 +24,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-9.6.3-38CFFF?style=for-the-badge&labelColor=0a0f1e" alt="version" />
+  <img src="https://img.shields.io/badge/version-9.8.2-38CFFF?style=for-the-badge&labelColor=0a0f1e" alt="version" />
   <img src="https://img.shields.io/badge/platform-Windows%20Native%20x64-1a2332?style=for-the-badge" alt="platform" />
   <img src="https://img.shields.io/badge/license-MIT-8b5cf6?style=for-the-badge&labelColor=0a0f1e" alt="license" />
   <img src="https://img.shields.io/badge/capabilities-230+-22c55e?style=for-the-badge&labelColor=0a0f1e" alt="capabilities" />

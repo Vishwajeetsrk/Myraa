@@ -91,7 +91,7 @@ const srv = app.listen(4055, async () => {
     const openData = await openRes.json();
     console.log(`[PASS] 8. /api/projects/open ("AgencyOS") -> ok: ${openData.ok}, opened: ${openData.project ? openData.project.name : 'failed'}`);
 
-    console.log('\n🌟 ALL 8 UNIVERSAL CONTROL & CONTINUOUS LEARNING TESTS PASSED WITH 100% SUCCESS!');
+    console.log('\n[OK] ALL 8 UNIVERSAL CONTROL & CONTINUOUS LEARNING TESTS PASSED WITH 100% SUCCESS!');
   } catch (err) {
     console.error('[FAIL] Test threw exception:', err);
   } finally {

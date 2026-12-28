@@ -128,25 +128,46 @@
   }
 
   // --- command palette -------------------------------------------------------
+  var selectedPaletteIdx = -1;
+
+  function updatePaletteSelection(container) {
+    var rows = container.querySelectorAll('.result[data-cmd]');
+    for (var i = 0; i < rows.length; i++) {
+      rows[i].classList.toggle('is-selected', i === selectedPaletteIdx);
+      if (i === selectedPaletteIdx) rows[i].scrollIntoView({ block: 'nearest' });
+    }
+  }
+
   function openPalette() {
     var root = document.getElementById('myraa-command-palette');
     if (!root) {
       root = el('div');
       root.id = 'myraa-command-palette';
+      root.setAttribute('role', 'dialog');
+      root.setAttribute('aria-modal', 'true');
+      root.setAttribute('aria-label', 'MYRAA Command Palette');
       var box = el('div', 'box');
       var input = el('input');
-      input.placeholder = 'Search memories, projects, tasks, agents, skills, connectors...';
+      input.placeholder = 'Search drives, settings, tasks, skills, connectors... (Arrow keys + Enter)';
       var results = el('div');
       results.id = 'myraa-command-results';
       box.appendChild(input); box.appendChild(results);
       root.appendChild(box);
       root.addEventListener('click', function (e) { if (e.target === root) close(); });
-      input.addEventListener('input', function () { searchPalette(input.value, results); });
+      input.addEventListener('input', function () { selectedPaletteIdx = 0; searchPalette(input.value, results); });
+      input.addEventListener('keydown', function (e) {
+        var rows = results.querySelectorAll('.result[data-cmd]');
+        if (!rows.length) return;
+        if (e.key === 'ArrowDown') { e.preventDefault(); selectedPaletteIdx = (selectedPaletteIdx + 1) % rows.length; updatePaletteSelection(results); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); selectedPaletteIdx = (selectedPaletteIdx - 1 + rows.length) % rows.length; updatePaletteSelection(results); }
+        else if (e.key === 'Enter' && selectedPaletteIdx >= 0 && rows[selectedPaletteIdx]) { e.preventDefault(); rows[selectedPaletteIdx].click(); }
+      });
       document.body.appendChild(root);
     }
     root.classList.add('open');
+    selectedPaletteIdx = 0;
     var field = root.querySelector('input');
-    if (field) { field.focus(); searchPalette('', root.querySelector('#myraa-command-results')); }
+    if (field) { field.value = ''; field.focus(); searchPalette('', root.querySelector('#myraa-command-results')); }
   }
 
   function searchPalette(query, container) {
@@ -156,13 +177,20 @@
     var targets = [
       ['Capability Center', 'find what MYRAA can do', openCapabilityCenter],
       ['Settings Workspace', 'wide, searchable settings from real backend state', function () { if (window.__myraaSettings) window.__myraaSettings.open(); }],
+      ['Drives & Storage', 'live C:, D:, E: discovery (read-only)', function () { window.open('/api/drive-agent/drives', '_blank'); }],
+      ['Drive Permissions', 'inspect least-privilege permission defaults', function () { window.open('/api/drive-agent/permissions', '_blank'); }],
+      ['Installed Apps', 'registry-backed Windows software inventory', function () { window.open('/api/drive-agent/apps', '_blank'); }],
+      ['Top Processes (CPU/RAM)', 'inspect resource-heavy Windows processes', function () { window.open('/api/drive-agent/processes?limit=25', '_blank'); }],
+      ['Open Control Panel', 'launch Windows Control Panel', function () { fetch('/api/drive-agent/control-panel/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ applet: 'home' }) }); }],
+      ['Open Display Settings', 'launch Windows ms-settings:display', function () { fetch('/api/drive-agent/settings/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ section: 'display' }) }); }],
       ['Health report', 'open real diagnostics', function () { window.open('/api/diagnostics-center/report', '_blank'); }],
       ['Design Doctor', 'evidence-based UI critique from real source files', function () { window.open('/api/design-doctor/report', '_blank'); }],
       ['Tasks', 'open task registry', function () { window.open('/api/tasks/list', '_blank'); }],
     ];
     targets.filter(function (t) { return !q || (t[0] + ' ' + t[1]).toLowerCase().indexOf(q) !== -1; })
-      .forEach(function (t) {
-        var row = el('div', 'result');
+      .forEach(function (t, idx) {
+        var row = el('div', 'result' + (idx === selectedPaletteIdx ? ' is-selected' : ''));
+        row.setAttribute('data-cmd', '1');
         var left = el('div');
         left.appendChild(el('div', 'kind', 'command'));
         left.appendChild(el('div', '', t[0]));
@@ -216,5 +244,12 @@
       setTimeout(function () { pending = false; truthfulBadges(); }, 400);
     }).observe(document.body, { childList: true, subtree: true });
   }
-  window.__myraaShell = { openPalette: openPalette, openCapabilityCenter: openCapabilityCenter, api: API };
+  function setPresenceState(state, detail) {
+    var dot = document.querySelector('#myraa-unified-status .dot');
+    if (dot) dot.setAttribute('data-state', String(state || 'IDLE').toUpperCase());
+    var bar = document.getElementById('myraa-unified-status');
+    if (bar && detail) bar.title = String(state || 'IDLE') + ': ' + detail;
+  }
+
+  window.__myraaShell = { openPalette: openPalette, openCapabilityCenter: openCapabilityCenter, setPresenceState: setPresenceState, api: API };
 })();

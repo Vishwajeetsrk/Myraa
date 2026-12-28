@@ -2105,7 +2105,7 @@ router.get('/api/desktop/verbal-evaluate', (req, res) => {
       isFocusCommand: true,
       targetApp: "WINWORD",
       action: "focus",
-      animationState: { app: "Microsoft Word", accentColor: "#2b579a", gazeDirection: "right", uiBadge: "🎯 FOCUS LOCKED: MICROSOFT WORD" }
+      animationState: { app: "Microsoft Word", accentColor: "#2b579a", gazeDirection: "right", uiBadge: "[FOCUS] LOCKED: MICROSOFT WORD" }
     };
   } else if (/(?:write|type|insert|draft|compose) (?:in|into|to) (?:word|document)/i.test(text)) {
     result = {
@@ -2120,7 +2120,7 @@ router.get('/api/desktop/verbal-evaluate', (req, res) => {
       isFocusCommand: true,
       targetApp: "EXCEL",
       action: "focus",
-      animationState: { app: "Microsoft Excel", accentColor: "#217346", gazeDirection: "left", uiBadge: "🎯 FOCUS LOCKED: MICROSOFT EXCEL" }
+      animationState: { app: "Microsoft Excel", accentColor: "#217346", gazeDirection: "left", uiBadge: "[FOCUS] LOCKED: MICROSOFT EXCEL" }
     };
   } else if (/(?:write|enter|populate|calculate) (?:in|into|to) excel/i.test(text)) {
     result = {
@@ -2135,14 +2135,14 @@ router.get('/api/desktop/verbal-evaluate', (req, res) => {
       isFocusCommand: true,
       targetApp: "Code",
       action: "focus",
-      animationState: { app: "Visual Studio Code", accentColor: "#007acc", gazeDirection: "center", uiBadge: "🎯 FOCUS LOCKED: VS CODE" }
+      animationState: { app: "Visual Studio Code", accentColor: "#007acc", gazeDirection: "center", uiBadge: "[FOCUS] LOCKED: VS CODE" }
     };
   } else if (/(?:switch to|focus (?:on)?|bring up|open) notepad/i.test(text)) {
     result = {
       isFocusCommand: true,
       targetApp: "notepad",
       action: "focus",
-      animationState: { app: "Notepad", accentColor: "#5c6bc0", gazeDirection: "center", uiBadge: "🎯 FOCUS LOCKED: NOTEPAD" }
+      animationState: { app: "Notepad", accentColor: "#5c6bc0", gazeDirection: "center", uiBadge: "[FOCUS] LOCKED: NOTEPAD" }
     };
   }
 

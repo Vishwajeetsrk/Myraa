@@ -222,6 +222,51 @@
       position: relative !important;
     }
 
+    
+    /* -- LIQUID MENISCUS INDICATOR PILL (Spring Physics) -- */
+    .myraa-sidebar-links {
+      position: relative !important;
+    }
+    .myraa-sidebar-liquid-pill {
+      position: absolute !important;
+      left: 6px !important;
+      right: 6px !important;
+      height: 38px !important;
+      border-radius: 10px !important;
+      background: linear-gradient(90deg, rgba(0, 229, 255, 0.16) 0%, rgba(14, 165, 233, 0.05) 100%) !important;
+      border: 1px solid rgba(0, 229, 255, 0.45) !important;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3), 0 4px 16px rgba(0, 229, 255, 0.2) !important;
+      pointer-events: none !important;
+      transition: top 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.2s ease, opacity 0.2s ease !important;
+      z-index: 1 !important;
+      opacity: 0;
+    }
+    .myraa-sidebar-liquid-pill::before {
+      content: "" !important;
+      position: absolute !important;
+      left: -2px !important;
+      top: 50% !important;
+      transform: translateY(-50%) !important;
+      width: 4px !important;
+      height: 18px !important;
+      border-radius: 4px !important;
+      background: #00e5ff !important;
+      box-shadow: 0 0 12px #00e5ff !important;
+    }
+    .myraa-sidebar-link {
+      position: relative !important;
+      z-index: 2 !important;
+    }
+    .myraa-sidebar-link.is-active {
+      color: #00e5ff !important;
+      font-weight: 600 !important;
+    }
+    .myraa-sidebar-link.is-active svg {
+      color: #00e5ff !important;
+      transform: scale(1.14) !important;
+      filter: drop-shadow(0 0 10px rgba(0, 229, 255, 0.75)) !important;
+    }
+
     .myraa-sidebar-status-dot {
       position: absolute !important;
       bottom: 0 !important;
@@ -5060,12 +5105,16 @@
         <div class="myraa-sidebar-logo-badge">M</div>
         <div class="myraa-sidebar-logo-text">
           <span style="font-weight: 700; font-size: 13px; color: #f1f5f9; letter-spacing: 0.05em; font-family: 'Rajdhani', sans-serif;">MYRAA AI OS</span>
-          <span id="sidebar-version-badge" style="font-size: 9px; color: #00e5ff; font-family: monospace; letter-spacing: 0.08em;">v9.3.0</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span id="sidebar-version-badge" style="font-size: 9px; color: #00e5ff; font-family: monospace; letter-spacing: 0.08em;">v9.5.0</span>
+            <button id="sidebar-sound-toggle-btn" title="Toggle audio feedback" style="background:transparent;border:none;color:#64748b;cursor:pointer;padding:0 2px;display:flex;align-items:center;line-height:1;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
+          </div>
         </div>
       </div>
 
       <!-- Navigation Links List (Streamlined Core Items) -->
       <nav class="myraa-sidebar-links">
+        <div class="myraa-sidebar-liquid-pill" id="sidebar-liquid-pill"></div>
         <div class="myraa-sidebar-link" id="nav-link-recalls" title="Recollections Database">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
           <span class="myraa-sidebar-link-label">Recalls</span>
@@ -5076,7 +5125,7 @@
           <span class="myraa-sidebar-link-label">Share Screen</span>
         </div>
 
-        <div class="myraa-sidebar-link" id="nav-link-uctrl" title="Universal App Control & Learning">
+        <div class="myraa-sidebar-link is-active" id="nav-link-uctrl" title="Universal App Control & Learning">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
           <span class="myraa-sidebar-link-label">App Control & Learn</span>
         </div>
@@ -5118,6 +5167,84 @@
     document.body.appendChild(sidebar);
 
     // Expand on hover / collapse on mouse leave (Aceternity onMouseEnter/onMouseLeave)
+    
+    // Procedural Audio Synthesizer (Web Audio API - No external assets)
+    let _sidebarAudioCtx = null;
+    function playSidebarPlip(pitch) {
+      try {
+        if (localStorage.getItem('myraa_sidebar_sound') === 'muted') return;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!_sidebarAudioCtx) _sidebarAudioCtx = new AC();
+        if (_sidebarAudioCtx.state === 'suspended') _sidebarAudioCtx.resume();
+        const t = _sidebarAudioCtx.currentTime;
+        const osc = _sidebarAudioCtx.createOscillator();
+        const gain = _sidebarAudioCtx.createGain();
+        const f = pitch || (520 + Math.random() * 60);
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, t);
+        osc.frequency.exponentialRampToValueAtTime(f * 2.6, t + 0.07);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.12, t + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+        osc.connect(gain).connect(_sidebarAudioCtx.destination);
+        osc.start(t);
+        osc.stop(t + 0.16);
+      } catch (e) {}
+    }
+
+    // Dynamic Liquid Meniscus Movement & Spring Snapping
+    const liquidPill = sidebar.querySelector('#sidebar-liquid-pill');
+    const allLinks = Array.from(sidebar.querySelectorAll('.myraa-sidebar-link'));
+    function updateLiquidPill() {
+      const activeLink = sidebar.querySelector('.myraa-sidebar-link.is-active') || sidebar.querySelector('#nav-link-uctrl');
+      if (activeLink && liquidPill) {
+        liquidPill.style.top = activeLink.offsetTop + 'px';
+        liquidPill.style.height = activeLink.offsetHeight + 'px';
+        liquidPill.style.opacity = '1';
+      }
+    }
+
+    allLinks.forEach((link, idx) => {
+      link.addEventListener('mouseenter', () => {
+        if (liquidPill) {
+          liquidPill.style.top = link.offsetTop + 'px';
+          liquidPill.style.height = link.offsetHeight + 'px';
+          liquidPill.style.opacity = '1';
+        }
+      });
+      link.addEventListener('click', () => {
+        allLinks.forEach(l => l.classList.remove('is-active'));
+        link.classList.add('is-active');
+        playSidebarPlip(480 + idx * 35);
+        updateLiquidPill();
+      });
+    });
+
+    const linksContainer = sidebar.querySelector('.myraa-sidebar-links');
+    if (linksContainer) {
+      linksContainer.addEventListener('mouseleave', updateLiquidPill);
+    }
+    setTimeout(updateLiquidPill, 120);
+
+    // Audio Mute Toggle Button Listener
+    const soundBtn = sidebar.querySelector('#sidebar-sound-toggle-btn');
+    if (soundBtn) {
+      const isMuted = localStorage.getItem('myraa_sidebar_sound') === 'muted';
+      soundBtn.style.color = isMuted ? '#475569' : '#00e5ff';
+      soundBtn.onclick = (e) => {
+        e.stopPropagation();
+        const currentlyMuted = localStorage.getItem('myraa_sidebar_sound') === 'muted';
+        if (currentlyMuted) {
+          localStorage.removeItem('myraa_sidebar_sound');
+          soundBtn.style.color = '#00e5ff';
+          playSidebarPlip(640);
+        } else {
+          localStorage.setItem('myraa_sidebar_sound', 'muted');
+          soundBtn.style.color = '#475569';
+        }
+      };
+    }
+
     sidebar.addEventListener('mouseenter', () => sidebar.classList.add('is-open'));
     sidebar.addEventListener('mouseleave', () => sidebar.classList.remove('is-open'));
 

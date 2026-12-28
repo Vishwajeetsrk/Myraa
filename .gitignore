@@ -9,6 +9,7 @@ release/
 builder-debug.yml
 dist-release/
 .mimosa/
+_archive/
 
 # Executables / Installers (use GitHub Releases for binaries — GitHub rejects >100 MB files)
 *.exe

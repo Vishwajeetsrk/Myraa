@@ -33,7 +33,27 @@ These rules apply to ALL code, UI, responses, and operations within this project
 - All frontend components must be responsive
 - Use semantic HTML and accessible markup
 
-## 5. WORD ENGINE CAPABILITIES
+## 5. PRESERVE 3D COMPANION / GIRL MODEL
+
+- NEVER delete, modify, replace, or alter the 3D character / girl avatar model, meshes, textures, materials, or shaders
+- NEVER tamper with or disable character animations, eye-tracking (`EYES AUTO`), camera controls (`WASD`, `Q/E`, views 1-4), or character lighting/shine settings
+- The 3D companion character is the core visual identity of MYRAA AI OS and must remain rendered, active, and untouched during any UI, layout, or navigation changes
+
+## 6. PRESERVE SYSTEM CAPABILITIES & ENGINE INTEGRITY
+
+- NEVER break, degrade, disconnect, or disable any existing capabilities or backend services
+- All core capabilities must remain fully functional and connected:
+  - Gemini Live & Voice Loop (wake phrase, microphone input, VAD, audio visualizer)
+  - Desktop Screen Vision & OCR perception
+  - Universal App Control & Learning (keyboard/mouse simulation, automation scripts)
+  - Memory & Recalls (episodic recollections database, vector memory)
+  - Skills Fleet & MCP Connectors/Plugins
+  - API Environment & Model Routing
+  - Coding Orchestrator, Git Service, Test Runner, and Terminal Runner
+  - Word Engine & Document Automation
+- All UI, layout, or navigation updates must be non-destructive overlays that preserve all underlying hooks, listeners, and API endpoints without regression
+
+## 7. WORD ENGINE CAPABILITIES
 
 The MYRAA Professional Word Engine (v7.0) provides:
 
@@ -84,7 +104,7 @@ The MYRAA Professional Word Engine (v7.0) provides:
 - POST /api/office/word/analyze
 - POST /api/office/word/export-pdf
 
-## 6. CODING AGENT CAPABILITIES (v9.0.0)
+## 8. CODING AGENT CAPABILITIES (v9.0.0)
 
 MYRAA is a voice-controlled software engineering agent. When the user speaks, MYRAA understands intent, detects project context, and executes autonomously.
 

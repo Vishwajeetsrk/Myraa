@@ -16,7 +16,7 @@
 
 'use strict';
 
-const { app, BrowserWindow, Menu, Tray, shell, dialog, ipcMain, desktopCapturer, session, screen } = require('electron');
+const { app, BrowserWindow, Menu, Tray, shell, dialog, ipcMain, desktopCapturer, session, screen, globalShortcut } = require('electron');
 const path = require('path');
 const http = require('http');
 const { spawn } = require('child_process');
@@ -200,6 +200,9 @@ function setupTray() {
     appTray = new Tray(icon);
     appTray.setToolTip('MYRAA AI OS');
     const contextMenu = Menu.buildFromTemplate([
+      { label: 'Floating MYRAA (Ctrl+Shift+A)', click: () => {
+        toggleFloatingWindow('expanded');
+      }},
       { label: 'Open MYRAA', click: () => {
         if (mainWindow && !mainWindow.isDestroyed()) {
           mainWindow.show();
@@ -1392,6 +1395,8 @@ async function bootstrap() {
     dlog(`Backend ready! Creating main window...`);
     backendReady = true;
     createMainWindow();
+    createFloatingWindow();
+    registerFloatingHotkey();
     setSplashProgress(100, 'Ready');
     dlog(`Main window created.`);
     try {
@@ -1435,6 +1440,176 @@ async function bootstrap() {
 }
 
 // ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// Floating Desktop AI Companion (Ctrl+Shift+A) — Additive Layer
+// ---------------------------------------------------------------------------
+let floatingWindow = null;
+let floatingMode = 'expanded';
+const FLOATING_HOTKEY = 'CommandOrControl+Shift+A';
+const FLOATING_SIZES = {
+  collapsed: { width: 420, height: 64 },
+  expanded: { width: 396, height: 590 },
+  full: { width: 520, height: 700 },
+};
+
+function positionFloatingWindow(win, size) {
+  try {
+    const display = screen.getPrimaryDisplay();
+    const area = display.workArea;
+    const x = Math.round(area.x + area.width - size.width - 28);
+    const y = Math.round(area.y + area.height - size.height - 28);
+    win.setBounds({ x, y, width: size.width, height: size.height }, true);
+  } catch (e) {
+    dlog('[FLOAT] position error: ' + e.message);
+  }
+}
+
+function createFloatingWindow() {
+  if (floatingWindow && !floatingWindow.isDestroyed()) return floatingWindow;
+  const size = FLOATING_SIZES[floatingMode] || FLOATING_SIZES.expanded;
+  const display = screen.getPrimaryDisplay();
+  const area = display.workArea;
+  const x = Math.round(area.x + area.width - size.width - 28);
+  const y = Math.round(area.y + area.height - size.height - 28);
+
+  floatingWindow = new BrowserWindow({
+    width: size.width,
+    height: size.height,
+    x,
+    y,
+    frame: false,
+    transparent: true,
+    resizable: true,
+    alwaysOnTop: true,
+    skipTaskbar: true,
+    hasShadow: true,
+    show: false,
+    backgroundColor: '#00000000',
+    webPreferences: {
+      preload: path.join(__dirname, 'floating-preload.cjs'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      spellcheck: false,
+    },
+  });
+
+  floatingWindow.setAlwaysOnTop(true, 'floating');
+  floatingWindow.loadFile(path.join(__dirname, 'floating.html'));
+
+  floatingWindow.on('closed', () => {
+    floatingWindow = null;
+  });
+
+  dlog('[FLOAT] Floating companion window created');
+  return floatingWindow;
+}
+
+function toggleFloatingWindow(preferredMode) {
+  const win = createFloatingWindow();
+  if (win.isVisible() && !preferredMode) {
+    win.hide();
+    return { ok: true, visible: false, mode: floatingMode };
+  }
+  if (preferredMode && FLOATING_SIZES[preferredMode]) {
+    floatingMode = preferredMode;
+    const size = FLOATING_SIZES[preferredMode];
+    try {
+      const b = win.getBounds();
+      win.setBounds({ x: b.x + b.width - size.width, y: b.y + b.height - size.height, width: size.width, height: size.height }, true);
+    } catch {
+      positionFloatingWindow(win, size);
+    }
+    win.webContents.send('float:mode-changed', { mode: floatingMode });
+  }
+  win.show();
+  win.focus();
+  win.webContents.send('float:toggle-focus', { visible: true, mode: floatingMode });
+  return { ok: true, visible: true, mode: floatingMode };
+}
+
+function registerFloatingHotkey() {
+  try {
+    globalShortcut.unregister(FLOATING_HOTKEY);
+    const ok = globalShortcut.register(FLOATING_HOTKEY, () => {
+      toggleFloatingWindow();
+    });
+    dlog('[FLOAT] Global hotkey ' + FLOATING_HOTKEY + ' registered: ' + ok);
+  } catch (e) {
+    dlog('[FLOAT] Hotkey registration error: ' + e.message);
+  }
+}
+
+ipcMain.handle('float:set-mode', (_ev, mode) => {
+  if (!FLOATING_SIZES[mode]) return { ok: false, error: 'Invalid mode' };
+  floatingMode = mode;
+  if (floatingWindow && !floatingWindow.isDestroyed()) {
+    const size = FLOATING_SIZES[mode];
+    const b = floatingWindow.getBounds();
+    const newX = Math.max(0, b.x + b.width - size.width);
+    const newY = Math.max(0, b.y + b.height - size.height);
+    floatingWindow.setBounds({ x: newX, y: newY, width: size.width, height: size.height }, true);
+    floatingWindow.webContents.send('float:mode-changed', { mode });
+  }
+  return { ok: true, mode };
+});
+
+ipcMain.handle('float:hide', () => {
+  if (floatingWindow && !floatingWindow.isDestroyed()) floatingWindow.hide();
+  return { ok: true, visible: false };
+});
+
+ipcMain.handle('float:show', (_ev, mode) => {
+  return toggleFloatingWindow(mode || floatingMode);
+});
+
+ipcMain.handle('float:open-main', () => {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.show();
+    mainWindow.focus();
+  } else if (backendReady) {
+    createMainWindow();
+  }
+  return { ok: true };
+});
+
+ipcMain.handle('float:set-always-on-top', (_ev, flag) => {
+  if (floatingWindow && !floatingWindow.isDestroyed()) {
+    floatingWindow.setAlwaysOnTop(Boolean(flag), 'floating');
+  }
+  return { ok: true, alwaysOnTop: Boolean(flag) };
+});
+
+ipcMain.handle('float:move-to-monitor', (_ev, index) => {
+  try {
+    const displays = screen.getAllDisplays();
+    const target = displays[Number(index) || 0] || displays[0];
+    if (floatingWindow && !floatingWindow.isDestroyed() && target) {
+      const size = FLOATING_SIZES[floatingMode] || FLOATING_SIZES.expanded;
+      const area = target.workArea;
+      floatingWindow.setBounds({
+        x: Math.round(area.x + area.width - size.width - 28),
+        y: Math.round(area.y + area.height - size.height - 28),
+        width: size.width,
+        height: size.height,
+      }, true);
+    }
+    return { ok: true, displayIndex: Number(index) || 0 };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+});
+
+ipcMain.handle('float:get-state', () => {
+  return {
+    ok: true,
+    hotkey: 'Ctrl+Shift+A',
+    mode: floatingMode,
+    visible: Boolean(floatingWindow && !floatingWindow.isDestroyed() && floatingWindow.isVisible()),
+  };
+});
+
 // App lifecycle
 // ---------------------------------------------------------------------------
 app.on('activate', () => {
@@ -1450,6 +1625,7 @@ app.on('window-all-closed', () => {
 app.on('before-quit', () => {
   dlog(`before-quit event fired`);
   isQuitting = true;
+  try { globalShortcut.unregisterAll(); } catch (e) {}
   stopBackend();
 });
 
