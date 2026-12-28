@@ -12,6 +12,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const { createStdioSession } = require('./mcp_stdio_client.cjs');
+const { createHttpSession } = require('./mcp_http_client.cjs');
 
 const EVENTS_CAP = 200;
 const TRANSPORTS = ['stdio', 'http'];
@@ -29,7 +30,9 @@ const PRESETS = [
   { id: 'time', transport: 'stdio', command: 'uvx mcp-server-time', vars: [], note: 'Official time/timezone server. Needs uv (uvx) installed.' },
   { id: 'sqlite', transport: 'stdio', command: 'uvx mcp-server-sqlite --db-path "{db}"', vars: ['db'], note: 'Official SQLite server - query one database file. Needs uv (uvx) installed.' },
   { id: 'rea', transport: 'stdio', command: 'npx -y rea-agents mcp', vars: [], note: 'REA - Reverse Engineer Anything (morluto/rea, MIT): real analysis of JS/Electron apps, native binaries, .NET assemblies and websites with evidence; pass absolute target paths per tool call. Needs Node 22+/npx.' },
-  { id: 'github-mcp', transport: 'stdio', command: 'docker run -i --rm -e GITHUB_PERSONAL_ACCESS_TOKEN ghcr.io/github/github-mcp-server', vars: [], note: 'Official GitHub MCP Server (github/github-mcp-server, Docker stdio). Requires Docker running and GITHUB_PERSONAL_ACCESS_TOKEN in env. Managed remote alternative: https://api.githubcopilot.com/mcp/ (OAuth/PAT, HTTP transport not yet implemented in MYRAA).' },
+  { id: 'github-mcp', transport: 'stdio', command: 'docker run -i --rm -e GITHUB_PERSONAL_ACCESS_TOKEN ghcr.io/github/github-mcp-server', vars: [], note: 'Official GitHub MCP Server (Docker stdio). Requires Docker running and GITHUB_PERSONAL_ACCESS_TOKEN in env.' },
+  { id: 'microsoft-learn', transport: 'http', url: 'https://learn.microsoft.com/api/mcp', vars: [], note: 'Official Microsoft Learn MCP Server (Streamable HTTP, public, no auth required).' },
+  { id: 'github-mcp-remote', transport: 'http', url: 'https://api.githubcopilot.com/mcp/', authEnv: 'GITHUB_PERSONAL_ACCESS_TOKEN', vars: [], note: 'Official GitHub Remote MCP Server (Streamable HTTP). Requires GITHUB_PERSONAL_ACCESS_TOKEN in env (never persisted).' },
 ];
 
 function dataDir() {
@@ -140,12 +143,15 @@ function createMcpManager(opts) {
       toolsCount: Array.isArray(s.tools) ? s.tools.length : 0,
       toolsCachedAt: s.toolsCachedAt || null,
       preset: s.preset || null,
-      implemented: s.transport === 'stdio',
+      authEnv: s.authEnv || null,
+      implemented: s.transport === 'stdio' || s.transport === 'http',
     };
   }
 
   function bindSession(rec, timeoutMs) {
-    const session = createStdioSession({ command: rec.command, timeoutMs });
+    const session = rec.transport === 'http'
+      ? createHttpSession({ url: rec.url, authEnv: rec.authEnv || '', timeoutMs })
+      : createStdioSession({ command: rec.command, timeoutMs });
     const started = session.start();
     if (!started.ok) return { error: { code: started.code, message: started.error, stderr: '', session: null } };
     return { session };
@@ -169,6 +175,7 @@ function createMcpManager(opts) {
     if (!TRANSPORTS.includes(transport)) return { ok: false, code: 'VALIDATION', error: 'transport must be one of: ' + TRANSPORTS.join(', ') };
     const command = sliceText(input && input.command, 300).trim();
     const url = sliceText(input && input.url, 300).trim();
+    const authEnv = sliceText(input && input.authEnv, 80).trim();
     if (transport === 'stdio' && !command) return { ok: false, code: 'VALIDATION', error: 'stdio servers need a command' };
     if (transport === 'http') {
       if (!/^https?:\/\/\S+$/i.test(url)) return { ok: false, code: 'VALIDATION', error: 'http servers need an http(s) url' };
@@ -178,6 +185,7 @@ function createMcpManager(opts) {
       rec.transport = transport;
       rec.command = command;
       rec.url = url;
+      rec.authEnv = authEnv || null;
       rec.preset = null;
       rec.tools = [];
       rec.serverInfo = null;
@@ -190,7 +198,7 @@ function createMcpManager(opts) {
     } else {
       rec = {
         id: 'mcp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
-        name, transport, command, url,
+        name, transport, command, url, authEnv: authEnv || null,
         status: 'registered',
         registeredAt: nowIso(), updatedAt: nowIso(), lastProbe: null,
         tools: [], serverInfo: null, protocolVersion: null, toolsCachedAt: null,
@@ -203,9 +211,7 @@ function createMcpManager(opts) {
     return {
       ok: true,
       server: view(rec),
-      note: transport === 'stdio'
-        ? 'registered - run probe to start it and fetch its tools'
-        : 'registered - http transport is not implemented yet (stdio only)',
+      note: 'registered - run probe to start/connect and fetch its tools',
     };
   }
 
@@ -227,7 +233,7 @@ function createMcpManager(opts) {
     return {
       ok: true,
       count: PRESETS.length,
-      presets: PRESETS.map((p) => ({ id: p.id, transport: p.transport, command: p.command, vars: p.vars.slice(), note: p.note, source: 'official' })),
+      presets: PRESETS.map((p) => ({ id: p.id, transport: p.transport, command: p.command || null, url: p.url || null, authEnv: p.authEnv || null, vars: p.vars.slice(), note: p.note, source: 'official' })),
       note: 'curated official MCP servers - npx presets need Node 18+ (rea needs Node 22+), uv presets need uv/uvx; nothing is downloaded until the first probe/call',
     };
   }
@@ -244,10 +250,12 @@ function createMcpManager(opts) {
       vars[v] = raw;
     }
     if (missing.length) return { ok: false, code: 'VALIDATION', error: 'preset "' + preset.id + '" needs: ' + missing.join(', ') + ' (absolute path, no quotes)' };
-    let command = preset.command;
-    for (const k of Object.keys(vars)) command = command.split('{' + k + '}').join(vars[k]);
+    let command = preset.command || '';
+    if (command) {
+      for (const k of Object.keys(vars)) command = command.split('{' + k + '}').join(vars[k]);
+    }
     const name = sliceText(i.name, 40).trim() || preset.id;
-    const out = registerServer({ name, transport: preset.transport, command });
+    const out = registerServer({ name, transport: preset.transport, command, url: preset.url || '', authEnv: preset.authEnv || '' });
     if (!out.ok) return out;
     load();
     const rec = findServer(name);
@@ -271,7 +279,7 @@ function createMcpManager(opts) {
     const rec = findServer(input && input.name);
     if (!rec) return { ok: false, code: 'NOT_FOUND', error: 'unknown server (name or id)' };
     if (rec.status === 'disabled') return { ok: false, code: 'DISABLED', error: 'server is disabled - enable it first', server: view(rec) };
-    if (rec.transport !== 'stdio') return { ok: false, code: 'NOT_IMPLEMENTED', error: 'http transport is not implemented yet (stdio only)', server: view(rec) };
+    if (rec.transport !== 'stdio' && rec.transport !== 'http') return { ok: false, code: 'NOT_IMPLEMENTED', error: 'unsupported transport: ' + rec.transport, server: view(rec) };
     const t0 = Date.now();
     const perReq = Math.max(1000, Math.floor(probeTimeoutMs / 2));
     const bound = bindSession(rec, perReq);
@@ -342,7 +350,7 @@ function createMcpManager(opts) {
     const tool = sliceText(i.tool, 120).trim();
     if (!tool) return { ok: false, code: 'VALIDATION', error: 'tool name is required' };
     if (rec.status === 'disabled') return { ok: false, code: 'DISABLED', error: 'server is disabled - enable it first', server: view(rec) };
-    if (rec.transport !== 'stdio') return { ok: false, code: 'NOT_IMPLEMENTED', error: 'http transport is not implemented yet (stdio only)', server: view(rec) };
+    if (rec.transport !== 'stdio' && rec.transport !== 'http') return { ok: false, code: 'NOT_IMPLEMENTED', error: 'unsupported transport: ' + rec.transport, server: view(rec) };
     if (Array.isArray(rec.tools) && rec.tools.length && !rec.tools.some((t) => t.name === tool)) {
       return { ok: false, code: 'VALIDATION', error: 'unknown tool "' + tool + '" for server "' + rec.name + '" - run probe to refresh the tool list', server: view(rec) };
     }
@@ -399,9 +407,9 @@ function createMcpManager(opts) {
       byTransport,
       byStatus,
       events: state.events.length,
-      implemented: { stdio: true, http: false },
+      implemented: { stdio: true, http: true },
       clientInfo,
-      policy: 'stdio transport live (initialize + tools/list + tools/call); http pending; servers are disabled not deleted; probe before call; calls run through the HIGH-risk approval path',
+      policy: 'stdio + Streamable HTTP/SSE transport live (initialize + tools/list + tools/call); auth tokens read from env vars only; servers are disabled not deleted; probe before call; calls run through the HIGH-risk approval path',
       updatedAt: state.updatedAt,
     };
   }

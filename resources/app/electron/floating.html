@@ -745,6 +745,12 @@
             <span>Check Drives &amp; Storage</span>
           </span>
         </button>
+        <button class="pop-item" id="pop-client-wf">
+          <span class="pop-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+            <span>Client Research -&gt; Excel</span>
+          </span>
+        </button>
         <button class="pop-item" id="pop-perm-center">
           <span class="pop-item-left">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
@@ -1308,6 +1314,12 @@
   document.querySelectorAll('.d-tab').forEach(b => {
     b.onclick = () => openDrawer(b.dataset.dtab);
   });
+  $('pop-client-wf').onclick = () => {
+    popover.classList.remove('open');
+    composerInput.value = 'Find [company name], verify their official website (never invent one), check Google Maps address, and add verified details to Excel';
+    updateActionIcon();
+    composerInput.focus();
+  };
   $('pop-perm-center').onclick = () => {
     popover.classList.remove('open');
     openDrawer('perms');
@@ -1335,9 +1347,75 @@
           const bAna = document.createElement('button');
           bAna.className = 'pill-btn'; bAna.textContent = 'Analyze';
           bAna.onclick = () => { drawer.classList.remove('open'); sendPrompt('analyze ' + v.drive + '\\'); };
-          btns.append(bOpen, bAna);
+          const bDup = document.createElement('button');
+          bDup.className = 'pill-btn'; bDup.textContent = 'Duplicates';
+          bDup.onclick = async () => {
+            drawerBody.innerHTML = '<div class="d-meta">Scanning exact SHA-256 duplicates on ' + v.drive + '\\ (read-only)...</div>';
+            try {
+              const dr = await fetch(API + '/api/drive-agent/duplicates', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: v.drive + '\\', maxDepth: 4, maxFiles: 6000, minSizeBytes: 65536 }) }).then(r => r.json());
+              drawerBody.innerHTML = '';
+              const back = document.createElement('button'); back.className = 'pill-btn'; back.textContent = 'Back to Drives';
+              back.onclick = () => loadDrawerTab('drives');
+              drawerBody.appendChild(back);
+              const hdr = document.createElement('div'); hdr.className = 'd-meta';
+              hdr.textContent = dr.ok ? (dr.groupCount + ' exact group(s), ' + dr.wastedMB + ' MB reclaimable. Nothing deleted.') : (dr.error || 'Scan failed');
+              drawerBody.appendChild(hdr);
+              const selected = new Set();
+              const recBtn = document.createElement('button');
+              recBtn.className = 'pill-btn danger';
+              recBtn.textContent = 'Recycle Selected (0)';
+              recBtn.disabled = true;
+              const updateRecLabel = () => { recBtn.textContent = 'Recycle Selected (' + selected.size + ')'; recBtn.disabled = selected.size === 0; };
+              recBtn.onclick = async () => {
+                if (!selected.size) return;
+                let okCnt = 0, failMsg = '';
+                for (const p of selected) {
+                  const rr = await fetch(API + '/api/drive-agent/file/recycle', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: p, confirmed: true }) }).then(r => r.json());
+                  if (rr.ok) okCnt++; else failMsg = rr.error || rr.code || 'blocked';
+                }
+                addMessage(okCnt ? 'system' : 'error', 'Recycled ' + okCnt + ' file(s).' + (failMsg ? ' Blocked/error: ' + failMsg : ''));
+                loadDrawerTab('drives');
+              };
+              if (dr.ok && dr.groups && dr.groups.length) {
+                drawerBody.appendChild(recBtn);
+                dr.groups.slice(0, 15).forEach((g, gi) => {
+                  const gc = document.createElement('div'); gc.className = 'd-card';
+                  gc.innerHTML = '<div class="d-row"><strong>Group #' + (gi + 1) + '</strong><span class="d-meta">' + g.sizeMB + ' MB each</span></div><div class="d-meta">Keep: ' + g.recommendedKeep + '</div>';
+                  (g.duplicates || []).forEach(dp => {
+                    const row = document.createElement('label'); row.className = 'd-meta'; row.style.display = 'flex'; row.style.gap = '6px'; row.style.alignItems = 'center';
+                    const cb = document.createElement('input'); cb.type = 'checkbox';
+                    cb.onchange = () => { if (cb.checked) selected.add(dp); else selected.delete(dp); updateRecLabel(); };
+                    const span = document.createElement('span'); span.textContent = dp; span.style.wordBreak = 'break-all';
+                    row.append(cb, span); gc.appendChild(row);
+                  });
+                  drawerBody.appendChild(gc);
+                });
+              }
+            } catch (e) {
+              drawerBody.innerHTML = '<div class="d-meta">Duplicate scan error: ' + e.message + '</div>';
+            }
+          };
+          btns.append(bOpen, bAna, bDup);
           drawerBody.appendChild(card);
         });
+        // Inline Explorer Destination Move helper
+        const mvCard = document.createElement('div'); mvCard.className = 'd-card';
+        const mvTitle = document.createElement('div'); mvTitle.className = 'd-meta'; mvTitle.textContent = 'MOVE SELECTED EXPLORER FILE';
+        const mvDest = document.createElement('input'); mvDest.className = 'd-input'; mvDest.placeholder = 'Destination folder (e.g. D:\\Archive)';
+        const mvBtn = document.createElement('button'); mvBtn.className = 'pill-btn'; mvBtn.textContent = 'Move Selected Here';
+        mvBtn.onclick = async () => {
+          const destDir = mvDest.value.trim();
+          if (!destDir) { addMessage('error', 'Enter a destination folder first.'); return; }
+          const sel = await fetch(API + '/api/drive-agent/explorer/selection').then(r => r.json());
+          const item = sel.windows && sel.windows[0] && sel.windows[0].selected && sel.windows[0].selected[0];
+          if (!item) { addMessage('error', 'No selected file detected in File Explorer.'); return; }
+          const name = item.split('\\').pop();
+          const target = destDir.replace(/\\+$/, '') + '\\' + name;
+          const mr = await fetch(API + '/api/drive-agent/file/move', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ source: item, destination: target }) }).then(r => r.json());
+          addMessage(mr.ok ? 'system' : 'error', mr.ok ? ('Moved ' + name + ' -> ' + target + ' (undoable in Activity tab)') : (mr.error || 'Move failed'));
+        };
+        mvCard.append(mvTitle, mvDest, mvBtn);
+        drawerBody.appendChild(mvCard);
       } else if (tab === 'perms') {
         const d = await fetch(API + '/api/drive-agent/permissions').then(r => r.json());
         const cycle = ['BLOCKED', 'ASK', 'ALLOWED'];
