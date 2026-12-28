@@ -1,33 +1,117 @@
-/* MYRAA Sidebar Design v9.8.2 - additive overlay for the REAL
-   #myraa-aceternity-sidebar injected by ui-health-patch.js.
-   Loaded as a link and re-appended by sidebar_design_v982.js so it wins.
-   No stacking changes; avatar, voice and 3D companion untouched. */
+/* MYRAA Sidebar — Notion Dark Design System (re-appended after ui-health-patch.js)
+ * Exact Notion dark tokens: #191919 sidebar, #2a2a2a border, #ffffff / #000000 primary,
+ * #bbbbbb muted, 8px item radius, 12px cards, zero neon cyan glow, 268px expanded width
+ * so no label truncates. 3D avatar, voice, and controls untouched.
+ */
 
 :root {
   --sb-pad-y: 14px;
   --sb-pad-x: 10px;
-  --sb-item-h: 42px;
-  --sb-item-gap: 8px;
-  --sb-icon-w: 20px;
+  --sb-item-h: 40px;
+  --sb-item-gap: 4px;
+  --sb-icon-w: 18px;
   --sb-label-gap: 12px;
-  --sb-radius: 10px;
+  --sb-radius: 8px;
+  --sb-bg: #191919;
+  --sb-border: #2a2a2a;
+  --sb-fg: #ffffff;
+  --sb-muted: #bbbbbb;
+  --sb-hover: #262626;
+  --sb-active: #2a2a2a;
+  --sb-accent: #0075de;
 }
 
 html body #myraa-aceternity-sidebar {
   padding: var(--sb-pad-y) var(--sb-pad-x) !important;
+  background: rgba(25, 25, 25, 0.96) !important;
+  border-right: 1px solid var(--sb-border) !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(18px) !important;
+  width: 64px !important;
+  font-family: "Die Grotesk", "Inter", system-ui, -apple-system, sans-serif !important;
+  z-index: 70 !important;
+}
+
+html body #myraa-aceternity-sidebar.is-open,
+html body #myraa-aceternity-sidebar:hover {
+  width: 268px !important;
+  border-right: 1px solid var(--sb-border) !important;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45) !important;
+}
+
+html body #myraa-aceternity-sidebar .myraa-sidebar-logo {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 12px !important;
+  padding: 2px 4px 14px 4px !important;
+  border-bottom: 1px solid var(--sb-border) !important;
+  margin-bottom: 10px !important;
+}
+
+/* Clean Notion-inspired monogram badge (white tile, black ink, zero cyan glow) */
+html body #myraa-aceternity-sidebar .myraa-sidebar-logo-badge {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  border-radius: 8px !important;
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  font-weight: 700 !important;
+  font-size: 14px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+html body #myraa-aceternity-sidebar .myraa-sidebar-logo-text span:first-child {
+  color: #ffffff !important;
+  font-family: "Die Grotesk", "Inter", system-ui, sans-serif !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+}
+
+html body #myraa-aceternity-sidebar #sidebar-version-badge {
+  color: #bbbbbb !important;
+  font-family: "JetBrains Mono", ui-monospace, monospace !important;
+  font-size: 10px !important;
 }
 
 html body #myraa-aceternity-sidebar .myraa-sidebar-links {
   gap: var(--sb-item-gap) !important;
-  padding: 8px 0 !important;
+  padding: 4px 0 !important;
+}
+
+/* Kill neon cyan liquid slab; use calm Notion neutral pill */
+html body #myraa-aceternity-sidebar .myraa-sidebar-liquid-pill {
+  background: var(--sb-active) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-radius: var(--sb-radius) !important;
+  box-shadow: none !important;
+}
+
+html body #myraa-aceternity-sidebar .myraa-sidebar-liquid-pill::before {
+  background: #ffffff !important;
+  box-shadow: none !important;
+  width: 2px !important;
+  border-radius: 2px !important;
+  opacity: 0.9 !important;
 }
 
 html body #myraa-aceternity-sidebar .myraa-sidebar-link {
   min-height: var(--sb-item-h) !important;
   gap: var(--sb-label-gap) !important;
-  padding: 0 10px !important;
+  padding: 0 11px !important;
   border-radius: var(--sb-radius) !important;
   align-items: center !important;
+  color: var(--sb-muted) !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  background: transparent !important;
+  transition: background-color 140ms cubic-bezier(0.23, 1, 0.32, 1),
+              color 140ms cubic-bezier(0.23, 1, 0.32, 1) !important;
 }
 
 html body #myraa-aceternity-sidebar .myraa-sidebar-link svg {
@@ -35,6 +119,9 @@ html body #myraa-aceternity-sidebar .myraa-sidebar-link svg {
   height: var(--sb-icon-w) !important;
   flex-shrink: 0 !important;
   margin: 0 !important;
+  stroke-width: 1.65 !important;
+  color: currentColor !important;
+  filter: none !important;
 }
 
 html body #myraa-aceternity-sidebar .myraa-sidebar-link-label {
@@ -45,35 +132,64 @@ html body #myraa-aceternity-sidebar .myraa-sidebar-link-label {
   line-height: 1.3 !important;
 }
 
+html body #myraa-aceternity-sidebar .myraa-sidebar-link:hover {
+  background: var(--sb-hover) !important;
+  color: var(--sb-fg) !important;
+}
+
 html body #myraa-aceternity-sidebar .myraa-sidebar-link.is-active {
-  background: rgba(56, 207, 255, 0.14) !important;
-  color: var(--myraa-text, #f5f7fa) !important;
+  background: var(--sb-active) !important;
+  color: var(--sb-fg) !important;
   font-weight: 600 !important;
+  box-shadow: none !important;
+}
+
+html body #myraa-aceternity-sidebar .myraa-sidebar-link.is-active svg {
+  color: #ffffff !important;
+  filter: none !important;
 }
 
 html body #myraa-aceternity-sidebar .myraa-sidebar-footer {
-  min-height: var(--sb-item-h) !important;
+  min-height: 46px !important;
   margin-top: auto !important;
+  padding: 10px 4px 2px 4px !important;
+  border-top: 1px solid var(--sb-border) !important;
+  gap: 10px !important;
+  overflow: hidden !important;
 }
 
-html body #myraa-aceternity-sidebar .myraa-sidebar-logo {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
+html body #myraa-aceternity-sidebar .myraa-sidebar-avatar {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  border-radius: 9999px !important;
+  background: #262626 !important;
+  border: 1px solid #3a3a3a !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+html body #myraa-aceternity-sidebar .myraa-sidebar-profile-text span:first-child {
+  color: #ffffff !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+html body #myraa-aceternity-sidebar .myraa-sidebar-profile-text span:last-child {
+  color: #bbbbbb !important;
+  font-family: "Die Grotesk", "Inter", system-ui, sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  white-space: nowrap !important;
 }
 
 html body #myraa-aceternity-sidebar .myraa-sidebar-link:focus-visible {
-  outline: 2px solid var(--myraa-accent, #38cfff) !important;
+  outline: 2px solid #ffffff !important;
   outline-offset: 2px !important;
 }
 
-@media screen and (max-width: 899px) {
-  html body #myraa-aceternity-sidebar {
-    padding: 12px 8px !important;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
+  html body #myraa-aceternity-sidebar,
   html body #myraa-aceternity-sidebar .myraa-sidebar-link {
     transition: none !important;
   }

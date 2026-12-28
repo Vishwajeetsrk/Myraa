@@ -26,7 +26,7 @@ header {
 #myraa-uctrl-top-bar {
   top: 13px !important;
   transform: none !important;
-  z-index: 60 !important;
+  z-index: 39 !important;
 }
 
 /* Panels and modals: never clip content. The global body is overflow:hidden,

@@ -5,17 +5,17 @@
 // 4. APEX Master Update Center (connected to /api/update/*)
 // 5. Header quick-access navigation for Transcripts, Plugins, and Updates
 
-(function() {
+(function () {
   'use strict';
 
   // ── AUTOMATIC DOM SVG TEXT SANITIZER (Prevents raw <svg> markup leaks in React text nodes) ──
-  (function() {
+  (function () {
     function sanitizeNode(node) {
       return;
     }
 
     if (typeof window !== 'undefined' && typeof MutationObserver !== 'undefined') {
-      var observer = new MutationObserver(function(mutations) {
+      var observer = new MutationObserver(function (mutations) {
         for (var i = 0; i < mutations.length; i++) {
           var mut = mutations[i];
           if (mut.type === 'childList') {
@@ -29,7 +29,7 @@
       });
 
       if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
           if (document.body) {
             sanitizeNode(document.body);
             observer.observe(document.body, { childList: true, subtree: true, characterData: true });
@@ -2285,7 +2285,7 @@
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ speaker: role === 'user' ? 'User' : 'MYRAA', text: cleanText })
-    }).catch(() => {});
+    }).catch(() => { });
 
     renderTranscriptList();
   }
@@ -2352,7 +2352,7 @@
       if (btn) {
         btn.onclick = () => {
           const settingsBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent && b.textContent.includes('SETTINGS')) ||
-                              document.querySelector('button:has(svg.animate-spin), button[title*="Configuration"]');
+            document.querySelector('button:has(svg.animate-spin), button[title*="Configuration"]');
           if (settingsBtn) settingsBtn.click();
         };
       }
@@ -2396,7 +2396,7 @@
     }
   }
 
-  window.WebSocket = function(...args) {
+  window.WebSocket = function (...args) {
     const ws = new origWebSocket(...args);
     const url = args[0] || '';
 
@@ -2414,7 +2414,7 @@
         // Send keep-alive ping every 20s to eliminate idle disconnects
         keepAliveInterval = setInterval(() => {
           if (ws.readyState === WebSocket.OPEN) {
-            try { ws.send(JSON.stringify({ type: 'ping', clientTime: Date.now() })); } catch (e) {}
+            try { ws.send(JSON.stringify({ type: 'ping', clientTime: Date.now() })); } catch (e) { }
           }
         }, 20000);
 
@@ -2436,7 +2436,7 @@
         let keyCheck = { valid: true };
         try {
           keyCheck = await fetch('/api/live/validate-key').then(r => r.json()).catch(() => ({ valid: true }));
-        } catch (e) {}
+        } catch (e) { }
 
         if (keyCheck && !keyCheck.valid && keyCheck.category === 'AUTH_FAILURE') {
           console.error('[MYRAA Session] Preflight diagnosed AUTH_FAILURE:', keyCheck.message);
@@ -2454,7 +2454,7 @@
           setTimeout(() => {
             const startBtn = document.querySelector('button[title*="Awake"], button[title="Awake Myraa"], button[title*="Start"], button[title*="Call"], button:has(svg.lucide-mic), button:has(svg.lucide-phone)');
             if (startBtn) startBtn.click();
-            else { try { new window.WebSocket(...args); } catch (e) {} }
+            else { try { new window.WebSocket(...args); } catch (e) { } }
           }, 600);
           return;
         }
@@ -2490,14 +2490,14 @@
             if (startBtn) {
               startBtn.click();
             } else {
-              try { new window.WebSocket(...args); } catch (e) {}
+              try { new window.WebSocket(...args); } catch (e) { }
             }
           }, totalDelayMs);
         }
       });
     }
 
-    ws.addEventListener('message', function(event) {
+    ws.addEventListener('message', function (event) {
       try {
         if (typeof event.data === 'string') {
           const msg = JSON.parse(event.data);
@@ -2509,10 +2509,10 @@
           } else if (msg && msg.type === 'session_refresh') {
             showLiveHUD('IDLE_TIMEOUT');
           } else if (msg && msg.type === 'network_drop') {
-            showLiveHUD('NETWORK_DROP', null, { countdownSec: Math.round((msg.backoffDelay || 2000)/1000), attempt: msg.attempt || 1 });
+            showLiveHUD('NETWORK_DROP', null, { countdownSec: Math.round((msg.backoffDelay || 2000) / 1000), attempt: msg.attempt || 1 });
           }
         }
-      } catch (err) {}
+      } catch (err) { }
     });
     return ws;
   };
@@ -2936,7 +2936,7 @@
             if (parsed.name) skillName = parsed.name;
             if (parsed.description) skillDesc = parsed.description;
             if (parsed.instructions) skillInst = parsed.instructions;
-          } catch {}
+          } catch { }
         } else if (text.startsWith('---')) {
           const parts = text.split('---');
           if (parts.length >= 3) {
@@ -3022,7 +3022,7 @@
         if (headerBadge) headerBadge.textContent = loadedSkillsList.length;
         renderFilteredSkills('', 'all');
       }
-    } catch (e) {}
+    } catch (e) { }
   }
 
   function renderFilteredSkills(query, category) {
@@ -3154,7 +3154,7 @@
           filesListEl.innerHTML = d.files.map(f => `
             <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 8px; font-family: monospace; font-size: 11px;">
               <span style="color: #fff;">${f.isDirectory ? '[DIR] ' : '[FILE] '} ${f.name}</span>
-              <span style="color: #64748b;">${f.size ? (f.size > 1024 ? Math.round(f.size/1024) + ' KB' : f.size + ' B') : '-'}</span>
+              <span style="color: #64748b;">${f.size ? (f.size > 1024 ? Math.round(f.size / 1024) + ' KB' : f.size + ' B') : '-'}</span>
             </div>
           `).join('');
         } else {
@@ -3675,9 +3675,8 @@
       <div class="myraa-hud-panel" style="max-width: 960px; height: 85vh; display: flex; flex-direction: column;">
         <div class="myraa-hud-header" style="border-bottom: 1px solid rgba(0, 229, 255, 0.3);">
           <div class="myraa-hud-title" style="color: #00e5ff; display: flex; align-items: center; gap: 8px;">
-            <span>[PLUGINS]</span>
-            <span>ENTERPRISE CONNECTORS & FIGMA UI/UX STUDIO</span>
-            <span class="myraa-nav-badge" style="background: rgba(0, 229, 255, 0.15); color: #00e5ff; border: 1px solid rgba(0, 229, 255, 0.3);">12 CONNECTORS</span>
+            <span>Enterprise Connectors &amp; UI Studio</span>
+            <span class="myraa-nav-badge" style="background: #191919; color: #bbbbbb; border: 1px solid #2a2a2a; border-radius: 9999px;">12 Connectors</span>
           </div>
           <button class="myraa-hud-close" id="myraa-close-plugins"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
         </div>
@@ -4065,63 +4064,93 @@
     overlay.className = 'myraa-hud-overlay';
     overlay.innerHTML = `
       <div class="myraa-hud-panel" style="max-width: 700px; height: 75vh;">
-        <div class="myraa-hud-header" style="border-bottom: 1px solid rgba(0, 229, 255, 0.3);">
-          <div class="myraa-hud-title" style="color: #00e5ff;">
-            <span></span> MYRAA AI OS // UPDATE & AUTONOMOUS HEALTH CENTER
+        <div class="myraa-hud-header" style="border-bottom: 1px solid #2a2a2a; background: #141414;">
+          <div class="myraa-hud-title" style="color: #ffffff;">
+            MYRAA Update &amp; Health Center
           </div>
           <button class="myraa-hud-close" id="myraa-close-update"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
         </div>
 
-        <div class="myraa-hud-body" style="padding: 24px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto;">
-          <div style="display: flex; align-items: center; justify-content: space-between; background: rgba(0,229,255,0.06); border: 1px solid rgba(0,229,255,0.25); border-radius: 14px; padding: 16px;">
+        <div class="myraa-hud-body" style="padding: 24px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; background: #0d0d0d;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; background: #141414; border: 1px solid #2a2a2a; border-radius: 12px; padding: 18px;">
             <div>
-              <div style="font-size: 14px; font-weight: 700; color: #fff;">MYRAA AI OS — Version 9.0.0</div>
-              <div style="font-size: 11px; color: #38bdf8; margin-top: 2px;">Operator: Vishwajeet • Mode: Autonomous (Full Desktop & System Control Active)</div>
+              <div id="myraa-upd-version-label" style="font-size: 15px; font-weight: 600; color: #ffffff;">MYRAA AI OS</div>
+              <div style="font-size: 12.5px; color: #bbbbbb; margin-top: 3px;">Live runtime version &bull; Autonomous Desktop &amp; System Control</div>
             </div>
-            <button class="myraa-btn myraa-btn-primary" onclick="alert('<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Your system is running MYRAA AI OS v8.3.5')" style="font-size: 11px; padding: 6px 14px;">Check Updates</button>
+            <button id="myraa-btn-check-updates" type="button" class="myraa-btn myraa-btn-primary" style="font-size: 12.5px; padding: 8px 18px; border-radius: 9999px; background: #ffffff; color: #000000; border: 0; font-weight: 600; white-space: nowrap; cursor: pointer;">Check Updates</button>
           </div>
 
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-            <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px;">
-              <div style="font-size: 11px; font-weight: 700; color: #a855f7;">AI CORE ENGINE</div>
-              <div style="font-size: 12px; color: #e2e8f0; margin-top: 4px;">Gemini Live + V8 Chromium</div>
-              <div style="font-size: 9.5px; color: #64748b; margin-top: 2px;">Latency: 12ms • Status: Active</div>
+            <div style="background: #141414; border: 1px solid #2a2a2a; border-radius: 12px; padding: 16px;">
+              <div style="font-size: 11px; font-weight: 600; color: #bbbbbb;">AI Core Engine</div>
+              <div style="font-size: 13.5px; color: #ffffff; margin-top: 5px; font-weight: 500;">Gemini Live + V8 Chromium</div>
+              <div style="font-size: 11.5px; color: #8a8a8a; margin-top: 3px;">Real-time voice &amp; tool routing</div>
             </div>
-            <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px;">
-              <div style="font-size: 11px; font-weight: 700; color: #56e39f;">3D AVATAR ENGINE</div>
-              <div style="font-size: 12px; color: #e2e8f0; margin-top: 4px;">Evelyn 3D (PMX Rigged)</div>
-              <div style="font-size: 9.5px; color: #64748b; margin-top: 2px;">Texture Studio: Enabled • 60 FPS</div>
+            <div style="background: #141414; border: 1px solid #2a2a2a; border-radius: 12px; padding: 16px;">
+              <div style="font-size: 11px; font-weight: 600; color: #bbbbbb;">3D Companion Engine</div>
+              <div style="font-size: 13.5px; color: #ffffff; margin-top: 5px; font-weight: 500;">Evelyn 3D (PMX Rigged)</div>
+              <div style="font-size: 11.5px; color: #8a8a8a; margin-top: 3px;">Eye tracking &amp; camera presets active</div>
             </div>
-            <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px;">
-              <div style="font-size: 11px; font-weight: 700; color: #3debff;">SKILLS FLEET</div>
-              <div style="font-size: 12px; color: #e2e8f0; margin-top: 4px;">71 Active Cognitive Skills</div>
-              <div style="font-size: 9.5px; color: #64748b; margin-top: 2px;">MCP Dispatch Protocol v1.0</div>
+            <div style="background: #141414; border: 1px solid #2a2a2a; border-radius: 12px; padding: 16px;">
+              <div style="font-size: 11px; font-weight: 600; color: #bbbbbb;">Skills Fleet</div>
+              <div id="myraa-upd-skills-label" style="font-size: 13.5px; color: #ffffff; margin-top: 5px; font-weight: 500;">Loading live skill count...</div>
+              <div style="font-size: 11.5px; color: #8a8a8a; margin-top: 3px;">Verified SKILL.md manifests on disk</div>
             </div>
-            <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px;">
-              <div style="font-size: 11px; font-weight: 700; color: #f59e0b;">OFFICE AUTOMATION</div>
-              <div style="font-size: 12px; color: #e2e8f0; margin-top: 4px;">Word, Excel & PPT Generator</div>
-              <div style="font-size: 9.5px; color: #64748b; margin-top: 2px;">Text Extraction: High Precision</div>
+            <div style="background: #141414; border: 1px solid #2a2a2a; border-radius: 12px; padding: 16px;">
+              <div style="font-size: 11px; font-weight: 600; color: #bbbbbb;">Office Automation</div>
+              <div style="font-size: 13.5px; color: #ffffff; margin-top: 5px; font-weight: 500;">Word, Excel &amp; PPT Engine</div>
+              <div style="font-size: 11.5px; color: #8a8a8a; margin-top: 3px;">Structured inspection &amp; generation</div>
             </div>
           </div>
 
-          <button class="myraa-btn myraa-btn-primary" style="background: linear-gradient(135deg, #10b981, #059669); justify-content: center; padding: 12px;" onclick="
-            var hb=this; hb.disabled=true; hb.textContent='Running checks...';
-            fetch('/api/system/heal', {method:'POST'}).then(r=>r.json()).then(d=>{
-              hb.disabled=false; hb.textContent='Run Autonomous Self-Healing Check';
-              var icon = d.ok ? '<svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 6 9 17l-5-5\"/></svg>' : '<svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\"><path d=\"M18 6 6 18M6 6l12 12\"/></svg>';
-              var lines = (d.checks||[]).map(function(c){ return (c.ok?'[OK] ':'[X] ') + c.name + (c.detail?(' - '+c.detail):''); }).join('\\n');
-              var acts = (d.actions||[]).length ? ('\\n\\nActions:\\n- ' + d.actions.join('\\n- ')) : '';
-              alert(icon + ' Self-Healing Run Complete - ' + (d.summary||'') + '\\n\\n' + lines + acts);
-            }).catch(function(e){
-              hb.disabled=false; hb.textContent='Run Autonomous Self-Healing Check';
-              alert('[!] Self-Healing run failed: ' + e.message + '\\nThe backend may be restarting. Check /api/health.');
-            });
-          "> Run Autonomous Self-Healing Check</button>
+          <button id="myraa-btn-self-heal" type="button" class="myraa-btn myraa-btn-primary" style="justify-content: center; padding: 11px 20px; border-radius: 9999px; background: #ffffff; color: #000000; border: 0; font-weight: 600; font-size: 13px; cursor: pointer;">Run Self-Healing Health Check</button>
+          <div id="myraa-upd-result" style="display:none; background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:12px 14px; font-size:12px; color:#bbbbbb; white-space:pre-wrap; font-family:var(--myraa-font-mono);"></div>
         </div>
       </div>
     `;
 
     document.body.appendChild(overlay);
+
+    const verEl = overlay.querySelector('#myraa-upd-version-label');
+    const skillsEl = overlay.querySelector('#myraa-upd-skills-label');
+    const resBox = overlay.querySelector('#myraa-upd-result');
+    fetch('/api/health').then(r => r.json()).then(h => {
+      if (verEl && h && h.version) verEl.textContent = 'MYRAA AI OS v' + h.version;
+    }).catch(() => {});
+    fetch('/api/skills-v2/summary').then(r => r.json()).then(s => {
+      if (skillsEl && s && s.installed != null) skillsEl.textContent = s.installed + ' Verified Skills (' + (s.catalogued || s.installed) + ' catalogued)';
+    }).catch(() => { if (skillsEl) skillsEl.textContent = 'Unavailable'; });
+
+    overlay.querySelector('#myraa-btn-check-updates').onclick = () => {
+      fetch('/api/health').then(r => r.json()).then(h => {
+        if (resBox) {
+          resBox.style.display = 'block';
+          resBox.textContent = '[OK] Running live MYRAA AI OS v' + (h.version || 'unknown') + ' (status: ' + (h.status || 'ok') + ').';
+        }
+      }).catch(e => {
+        if (resBox) { resBox.style.display = 'block'; resBox.textContent = '[!] Update check failed: ' + e.message; }
+      });
+    };
+
+    overlay.querySelector('#myraa-btn-self-heal').onclick = function () {
+      const hb = this;
+      hb.disabled = true;
+      hb.textContent = 'Running checks...';
+      fetch('/api/system/heal', { method: 'POST' }).then(r => r.json()).then(d => {
+        hb.disabled = false;
+        hb.textContent = 'Run Self-Healing Health Check';
+        const lines = (d.checks || []).map(c => (c.ok ? '[OK] ' : '[X] ') + c.name + (c.detail ? ' - ' + c.detail : '')).join('\n');
+        const acts = (d.actions || []).length ? ('\n\nActions:\n- ' + d.actions.join('\n- ')) : '';
+        if (resBox) {
+          resBox.style.display = 'block';
+          resBox.textContent = (d.ok ? '[OK] ' : '[!] ') + 'Self-Healing Complete - ' + (d.summary || '') + '\n' + lines + acts;
+        }
+      }).catch(e => {
+        hb.disabled = false;
+        hb.textContent = 'Run Self-Healing Health Check';
+        if (resBox) { resBox.style.display = 'block'; resBox.textContent = '[!] Self-Healing run failed: ' + e.message; }
+      });
+    };
 
     overlay.querySelector('#myraa-close-update').onclick = () => overlay.classList.remove('active');
     overlay.onclick = (e) => { if (e.target === overlay) overlay.classList.remove('active'); };
@@ -4247,7 +4276,7 @@
     overlay.onclick = (e) => { if (e.target === overlay) overlay.classList.remove('active'); };
   }
 
-  window.handleTextureUpload = function(input, targetFilename, label) {
+  window.handleTextureUpload = function (input, targetFilename, label) {
     const file = input.files && input.files[0];
     if (!file) return;
     const reader = new FileReader();
@@ -4272,7 +4301,7 @@
     reader.readAsDataURL(file);
   };
 
-  window.applyAvatarPreset = function(preset) {
+  window.applyAvatarPreset = function (preset) {
     alert(`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Applied ${preset.toUpperCase()} aesthetic preset to Evelyn 3D Avatar!`);
   };
 
@@ -4386,20 +4415,20 @@
     document.body.appendChild(overlay);
   }
 
-  window.switchOnboardStep = function(step) {
+  window.switchOnboardStep = function (step) {
     for (let i = 1; i <= 4; i++) {
       const el = document.getElementById(`onboard-step-${i}`);
       if (el) el.style.display = (i === step) ? 'block' : 'none';
     }
   };
 
-  window.completeOnboarding = function() {
+  window.completeOnboarding = function () {
     localStorage.setItem('myraa_onboarded_v5_complete', 'true');
     document.getElementById('myraa-onboarding-modal')?.classList.remove('active');
     if (window.showToast) window.showToast(' Welcome to MYRAA AI OS!');
   };
 
-  window.openMyraaOnboarding = function() {
+  window.openMyraaOnboarding = function () {
     initFirstLaunchOnboarding();
     switchOnboardStep(1);
     document.getElementById('myraa-onboarding-modal')?.classList.add('active');
@@ -4453,7 +4482,7 @@
         backgroundAudioCtx = new AudioCtxClass();
       }
       if (backgroundAudioCtx.state === 'suspended') {
-        backgroundAudioCtx.resume().catch(() => {});
+        backgroundAudioCtx.resume().catch(() => { });
       }
       if (!keepAliveOsc) {
         // Continuous sub-audible oscillator prevents Chromium/Electron from suspending audio context in background
@@ -4486,7 +4515,7 @@
       try {
         recognizer.start();
         isListening = true;
-      } catch (e) {}
+      } catch (e) { }
     }
 
     try {
@@ -4500,7 +4529,7 @@
           const transcript = event.results[i][0].transcript.toLowerCase();
           if (/\b(mira|hey mira|hi mira|listen mira|suno mira|myra|myraa)\b/i.test(transcript)) {
             console.log('[Mira Wake-Word] Wake word "Mira" recognized! Operator voice confirmed.');
-            try { window.focus(); } catch (e) {}
+            try { window.focus(); } catch (e) { }
             playActivationChime();
 
             if (window.setMyraaAvatarState) window.setMyraaAvatarState('LISTENING');
@@ -4567,7 +4596,7 @@
       gain.connect(audioCtx.destination);
       osc.start();
       osc.stop(audioCtx.currentTime + 0.25);
-    } catch (e) {}
+    } catch (e) { }
   }
 
   // ── SCREEN RECORDING ENGINE ────────────────────────────────────────────────
@@ -4794,7 +4823,7 @@
         <div class="myraa-hud-body" style="flex: 1; overflow-y: auto; padding: 18px 22px; display: flex; flex-direction: column; gap: 16px;">
           <!-- Provider Grid -->
           <div style="font-size: 11px; font-weight: 700; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.5px;">1. AI Providers &amp; Real-Time Connectivity</div>
-          <div id="apienv-providers-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px;"></div>
+          <div id="apienv-providers-grid-v2" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px;"></div>
 
           <!-- Auto-Routing Intelligence Matrix -->
           <div style="font-size: 11px; font-weight: 700; color: #c084fc; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 8px;">2. Autonomous Routing Matrix (Intent &rarr; Optimal Model)</div>
@@ -4853,9 +4882,9 @@
   }
 
   async function loadApiEnvProviders() {
-    const grid = document.getElementById('apienv-providers-grid');
+    const grid = document.getElementById('apienv-providers-grid-v2') || document.getElementById('apienv-providers-grid');
     if (!grid) return;
-    grid.innerHTML = '<div style="color: #64748b; font-size: 11px; font-family: monospace; padding: 12px;">Querying active AI providers...</div>';
+    grid.innerHTML = '<div style="color: #8a8a8a; font-size: 12px; padding: 12px;">Querying active AI providers...</div>';
 
     try {
       const res = await fetch('/api/env/providers');
@@ -4868,20 +4897,24 @@
         const badgeBg = isConn ? 'rgba(52, 211, 153, 0.15)' : 'rgba(251, 191, 36, 0.15)';
         const badgeBorder = isConn ? 'rgba(52, 211, 153, 0.35)' : 'rgba(251, 191, 36, 0.35)';
 
+        const iconHtml = window.MyraaIcons ? window.MyraaIcons.brand(p.id || p.name, 18, 'cpu') : '';
         return `
-          <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-              <div>
-                <div style="font-weight: 700; font-size: 13px; color: #f1f5f9;">${p.name}</div>
-                <div style="font-size: 9.5px; color: #64748b; font-family: monospace;">${p.category}</div>
+          <div style="background: #141414; border: 1px solid #2a2a2a; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+              <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
+                ${iconHtml}
+                <div>
+                  <div style="font-weight: 600; font-size: 13px; color: #ffffff;">${p.name}</div>
+                  <div style="font-size: 10.5px; color: #8a8a8a;">${p.category}</div>
+                </div>
               </div>
-              <span style="font-size: 8.5px; font-weight: 700; font-family: monospace; color: ${badgeColor}; background: ${badgeBg}; border: 1px solid ${badgeBorder}; padding: 2px 7px; border-radius: 999px;">${p.status}</span>
+              <span style="font-size: 10px; font-weight: 500; color: ${badgeColor}; background: ${badgeBg}; border: 1px solid ${badgeBorder}; padding: 2px 8px; border-radius: 9999px; white-space: nowrap;">${p.status}</span>
             </div>
-            <div style="font-size: 10px; color: #94a3b8; line-height: 1.4;">${p.role}</div>
-            <div style="font-size: 9px; font-family: monospace; color: #38bdf8;">Default: ${p.defaultModel} &bull; Latency: ${p.latencyMs}ms</div>
-            <div style="display: flex; gap: 6px; margin-top: 4px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);">
-              <button class="myraa-btn myraa-btn-outline" style="flex: 1; font-size: 9.5px; padding: 4px 8px; border-color: rgba(0,229,255,0.3); color: #00e5ff;" onclick="testSingleProvider('${p.id}')">Ping Test</button>
-              <button class="myraa-btn myraa-btn-outline" style="flex: 1; font-size: 9.5px; padding: 4px 8px; border-color: rgba(255,255,255,0.2); color: #e2e8f0;" onclick="configureProviderKey('${p.id}', '${p.name}')">Set Key</button>
+            <div style="font-size: 12px; color: #bbbbbb; line-height: 1.4;">${p.role}</div>
+            <div style="font-size: 11px; color: #8a8a8a;">Default: ${p.defaultModel} &bull; ${p.latencyMs}ms</div>
+            <div style="display: flex; gap: 8px; margin-top: 4px; padding-top: 10px; border-top: 1px solid #2a2a2a;">
+              <button type="button" style="flex: 1; font-size: 11.5px; padding: 6px 12px; border-radius: 9999px; border: 1px solid #2a2a2a; background: #191919; color: #ffffff; cursor: pointer;" onclick="testSingleProvider('${p.id}')">Ping Test</button>
+              <button type="button" style="flex: 1; font-size: 11.5px; padding: 6px 12px; border-radius: 9999px; border: 0; background: #ffffff; color: #000000; font-weight: 600; cursor: pointer;" onclick="configureProviderKey('${p.id}', '${p.name}')">Set Key</button>
             </div>
           </div>
         `;
@@ -5010,13 +5043,13 @@
         const c = panel.querySelector('#myraa-world-content');
         try {
           const [time, weather, news, location] = await Promise.all([
-            fetch('/api/world/time').then(r=>r.json()),
-            fetch('/api/world/weather').then(r=>r.json()),
-            fetch('/api/world/news?category=general&limit=5').then(r=>r.json()),
-            fetch('/api/world/location').then(r=>r.json())
+            fetch('/api/world/time').then(r => r.json()),
+            fetch('/api/world/weather').then(r => r.json()),
+            fetch('/api/world/news?category=general&limit=5').then(r => r.json()),
+            fetch('/api/world/location').then(r => r.json())
           ]);
-          c.innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;"> <div style="background:rgba(0,229,255,0.08);border:1px solid rgba(0,229,255,0.2);border-radius:6px;padding:10px;"><div style="color:#00e5ff;font-size:10px;font-weight:600;margin-bottom:4px;">TIME</div><div style="color:#e6edf3;font-size:13px;">${time.full || time.time || 'N/A'}</div><div style="color:#8b949e;font-size:10px;">${time.greeting || ''} | ${time.dayOfWeek || ''}</div></div> <div style="background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.2);border-radius:6px;padding:10px;"><div style="color:#38bdf8;font-size:10px;font-weight:600;margin-bottom:4px;">WEATHER</div><div style="color:#e6edf3;font-size:13px;">${weather.temperature || '?'}°${weather.tempUnit || 'C'}</div><div style="color:#8b949e;font-size:10px;">${weather.description || weather.city || 'N/A'}</div></div> <div style="background:rgba(52,211,153,0.08);border:1px solid rgba(52,211,153,0.2);border-radius:6px;padding:10px;grid-column:span 2;"><div style="color:#34d399;font-size:10px;font-weight:600;margin-bottom:4px;">LOCATION</div><div style="color:#e6edf3;font-size:12px;">${location.city || 'N/A'}, ${location.region || ''}, ${location.country || ''}</div><div style="color:#8b949e;font-size:10px;">Timezone: ${location.timezone || 'N/A'} | IP: ${location.ip || 'N/A'}</div></div> </div> <div style="color:#00e5ff;font-size:10px;font-weight:600;margin-bottom:6px;">TOP NEWS</div> ${(news.articles||[]).map(a => `<div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:4px;padding:8px;margin-bottom:4px;"><div style="color:#c9d1d9;font-size:11px;font-weight:600;">${a.title||'N/A'}</div><div style="color:#8b949e;font-size:10px;margin-top:2px;">${a.source||''}</div></div>`).join('')}`;
-        } catch(e) {
+          c.innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;"> <div style="background:rgba(0,229,255,0.08);border:1px solid rgba(0,229,255,0.2);border-radius:6px;padding:10px;"><div style="color:#00e5ff;font-size:10px;font-weight:600;margin-bottom:4px;">TIME</div><div style="color:#e6edf3;font-size:13px;">${time.full || time.time || 'N/A'}</div><div style="color:#8b949e;font-size:10px;">${time.greeting || ''} | ${time.dayOfWeek || ''}</div></div> <div style="background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.2);border-radius:6px;padding:10px;"><div style="color:#38bdf8;font-size:10px;font-weight:600;margin-bottom:4px;">WEATHER</div><div style="color:#e6edf3;font-size:13px;">${weather.temperature || '?'}°${weather.tempUnit || 'C'}</div><div style="color:#8b949e;font-size:10px;">${weather.description || weather.city || 'N/A'}</div></div> <div style="background:rgba(52,211,153,0.08);border:1px solid rgba(52,211,153,0.2);border-radius:6px;padding:10px;grid-column:span 2;"><div style="color:#34d399;font-size:10px;font-weight:600;margin-bottom:4px;">LOCATION</div><div style="color:#e6edf3;font-size:12px;">${location.city || 'N/A'}, ${location.region || ''}, ${location.country || ''}</div><div style="color:#8b949e;font-size:10px;">Timezone: ${location.timezone || 'N/A'} | IP: ${location.ip || 'N/A'}</div></div> </div> <div style="color:#00e5ff;font-size:10px;font-weight:600;margin-bottom:6px;">TOP NEWS</div> ${(news.articles || []).map(a => `<div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:4px;padding:8px;margin-bottom:4px;"><div style="color:#c9d1d9;font-size:11px;font-weight:600;">${a.title || 'N/A'}</div><div style="color:#8b949e;font-size:10px;margin-top:2px;">${a.source || ''}</div></div>`).join('')}`;
+        } catch (e) {
           c.innerHTML = `<div style="color:#f85149;">Error: ${e.message}</div>`;
         }
       };
@@ -5037,7 +5070,7 @@
     });
   };
 
-  window.myraaExecuteCommand = function(text) {
+  window.myraaExecuteCommand = function (text) {
     if (!text || typeof text !== 'string') return false;
     const lower = text.toLowerCase().trim();
     if (/\b(avatar|character|3d studio|change avatar|customize avatar|evelyn)\b/i.test(lower)) {
@@ -5137,7 +5170,7 @@
 
         <div class="myraa-sidebar-link" id="nav-link-connectors" title="Plugin Connectors & Integrations">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>
-          <span class="myraa-sidebar-link-label">Connectors/Plugin</span>
+          <span class="myraa-sidebar-link-label">Connectors</span>
         </div>
 
         <div class="myraa-sidebar-link" id="nav-link-apienv" title="API Environment & Multi-Model Switcher">
@@ -5147,7 +5180,7 @@
 
         <div class="myraa-sidebar-link" id="nav-link-settings" title="System Settings & Keys">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          <span class="myraa-sidebar-link-label">Setting</span>
+          <span class="myraa-sidebar-link-label">Settings</span>
         </div>
       </nav>
 
@@ -5167,7 +5200,7 @@
     document.body.appendChild(sidebar);
 
     // Expand on hover / collapse on mouse leave (Aceternity onMouseEnter/onMouseLeave)
-    
+
     // Procedural Audio Synthesizer (Web Audio API - No external assets)
     let _sidebarAudioCtx = null;
     function playSidebarPlip(pitch) {
@@ -5189,7 +5222,7 @@
         osc.connect(gain).connect(_sidebarAudioCtx.destination);
         osc.start(t);
         osc.stop(t + 0.16);
-      } catch (e) {}
+      } catch (e) { }
     }
 
     // Dynamic Liquid Meniscus Movement & Spring Snapping
@@ -5259,11 +5292,11 @@
     if (recallsLink) recallsLink.onclick = () => {
       showToast('[OK] Recalls - opening memory');
       const nativeBtn = document.querySelector('button[title="Recollections Database"]') ||
-                        Array.from(document.querySelectorAll('header button')).find(b => b.textContent && b.textContent.includes('RECALLS'));
+        Array.from(document.querySelectorAll('header button')).find(b => b.textContent && b.textContent.includes('RECALLS'));
       if (nativeBtn) { nativeBtn.click(); return; }
       togglePanel('recalls-panel', 'Recalls', '#34d399', async (p) => {
         p.innerHTML = '<div style="padding:12px;color:#8b949e;font-size:11px;">Loading recalls...</div>';
-        try { const r = await fetch('/api/memory/recalls?limit=10').then(x=>x.json()); p.innerHTML = '<div style="padding:12px;">' + (r.recalls||r.items||[]).slice(0,8).map(x=>'<div style="padding:6px;border-bottom:1px solid rgba(255,255,255,0.06);color:#e6edf3;font-size:11px;">'+(x.text||x.content||JSON.stringify(x).slice(0,80))+'</div>').join('') + '</div>'; } catch(e){ p.innerHTML = '<div style="padding:12px;color:#ef4444;font-size:11px;">Could not load recalls.</div>'; }
+        try { const r = await fetch('/api/memory/recalls?limit=10').then(x => x.json()); p.innerHTML = '<div style="padding:12px;">' + (r.recalls || r.items || []).slice(0, 8).map(x => '<div style="padding:6px;border-bottom:1px solid rgba(255,255,255,0.06);color:#e6edf3;font-size:11px;">' + (x.text || x.content || JSON.stringify(x).slice(0, 80)) + '</div>').join('') + '</div>'; } catch (e) { p.innerHTML = '<div style="padding:12px;color:#ef4444;font-size:11px;">Could not load recalls.</div>'; }
       });
     };
 
@@ -5271,9 +5304,9 @@
     if (screenLink) screenLink.onclick = () => {
       showToast('[OK] Screen Share - activating display vision');
       const shareBtn = document.querySelector('button[title="Share Screen with Myraa"]') ||
-                       Array.from(document.querySelectorAll('header button')).find(b => b.textContent && (b.textContent.includes('SCREEN') || b.textContent.includes('SHARING')));
+        Array.from(document.querySelectorAll('header button')).find(b => b.textContent && (b.textContent.includes('SCREEN') || b.textContent.includes('SHARING')));
       if (shareBtn) { shareBtn.click(); return; }
-      fetch('/api/desktop/capture', {method:'POST'}).then(r=>r.json()).then(d=>{ if(d.image_base64) { togglePanel('screen-panel', 'Screen Capture', '#f59e0b', (p)=>{ p.innerHTML = '<div style="padding:8px;"><img src="data:'+(d.image_mime||'image/jpeg')+';base64,'+d.image_base64+'" style="width:100%;border-radius:8px;border:1px solid rgba(255,255,255,0.1)"/><div style="color:#8b949e;font-size:10px;margin-top:6px;">'+(d.width||'')+'x'+(d.height||'')+' captured</div></div>'; }); } }).catch(()=>showToast('[!] Screen capture requires desktop permission'));
+      fetch('/api/desktop/capture', { method: 'POST' }).then(r => r.json()).then(d => { if (d.image_base64) { togglePanel('screen-panel', 'Screen Capture', '#f59e0b', (p) => { p.innerHTML = '<div style="padding:8px;"><img src="data:' + (d.image_mime || 'image/jpeg') + ';base64,' + d.image_base64 + '" style="width:100%;border-radius:8px;border:1px solid rgba(255,255,255,0.1)"/><div style="color:#8b949e;font-size:10px;margin-top:6px;">' + (d.width || '') + 'x' + (d.height || '') + ' captured</div></div>'; }); } }).catch(() => showToast('[!] Screen capture requires desktop permission'));
     };
 
     const uctrlLink = sidebar.querySelector('#nav-link-uctrl');
@@ -5302,7 +5335,7 @@
     if (settingsLink) settingsLink.onclick = () => {
       showToast('[OK] Settings - opening configuration');
       const cfgBtn = document.querySelector('button[title="Myraa Configuration"]') ||
-                     Array.from(document.querySelectorAll('header button')).find(b => b.textContent && b.textContent.includes('SETTINGS'));
+        Array.from(document.querySelectorAll('header button')).find(b => b.textContent && b.textContent.includes('SETTINGS'));
       if (cfgBtn) {
         cfgBtn.click();
       } else {
@@ -5327,17 +5360,17 @@
           if (sBrand) sBrand.title = `MYRAA AI OS ${d.currentVersion}`;
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }
-  function injectHeaderNavButtons() {}
-  function enhanceSettingsTabs() {}
+  function injectHeaderNavButtons() { }
+  function enhanceSettingsTabs() { }
   function upgradeComposerInterface() {
     const customWrapper = document.getElementById("myraa-ai-composer-wrapper");
     if (customWrapper) customWrapper.remove();
     try {
       localStorage.removeItem("myraa_composer_layout");
       localStorage.removeItem("myraa_nav_placement");
-    } catch (e) {}
+    } catch (e) { }
     const chatInput = document.querySelector('input[aria-label="Message MYRAA"]') || document.getElementById("chat-input-field");
     if (!chatInput) return;
     const chatForm = chatInput.closest("form") || chatInput.closest(".bottom-input-container");
@@ -5360,7 +5393,7 @@
         myraaVersionRequested = true;
         fetch('/api/system/diagnostics').then(r => r.json()).then(d => {
           if (d && d.version) myraaRealVersion = String(d.version);
-        }).catch(() => {});
+        }).catch(() => { });
       }
       return;
     }
@@ -5410,10 +5443,10 @@
     }).catch(() => { fishBalanceFetching = false; fishBalanceAt = Date.now(); });
   };
   const runObserverCycle = () => {
-    try { initAceternitySidebar(); } catch (e) {}
-    try { upgradeComposerInterface(); } catch (e) {}
-    try { syncVersionLabels(); } catch (e) {}
-    try { syncFishLabels(); } catch (e) {}
+    try { initAceternitySidebar(); } catch (e) { }
+    try { upgradeComposerInterface(); } catch (e) { }
+    try { syncVersionLabels(); } catch (e) { }
+    try { syncFishLabels(); } catch (e) { }
   };
   /*
   // Line 2
@@ -5539,24 +5572,24 @@
 })();
 
 
-  // ── ACETERNITY MULTI-STEP LOADER ENGINE (APEX Interactive Controller) ──────
-  function showMultiStepLoader(title, steps, onComplete) {
-    let loader = document.getElementById('myraa-multi-step-loader');
-    if (!loader) {
-      loader = document.createElement('div');
-      loader.id = 'myraa-multi-step-loader';
-      document.body.appendChild(loader);
-    }
+// ── ACETERNITY MULTI-STEP LOADER ENGINE (APEX Interactive Controller) ──────
+function showMultiStepLoader(title, steps, onComplete) {
+  let loader = document.getElementById('myraa-multi-step-loader');
+  if (!loader) {
+    loader = document.createElement('div');
+    loader.id = 'myraa-multi-step-loader';
+    document.body.appendChild(loader);
+  }
 
-    const defaultSteps = steps || [
-      "Analyzing requirements & design token parameters...",
-      "Synthesizing multi-agent autonomous architecture...",
-      "Generating modern components, documents, and report assets...",
-      "Applying validation suite & verifying runtime health...",
-      "Finalizing and rendering production artifact..."
-    ];
+  const defaultSteps = steps || [
+    "Analyzing requirements & design token parameters...",
+    "Synthesizing multi-agent autonomous architecture...",
+    "Generating modern components, documents, and report assets...",
+    "Applying validation suite & verifying runtime health...",
+    "Finalizing and rendering production artifact..."
+  ];
 
-    loader.innerHTML = `
+  loader.innerHTML = `
       <div class="myraa-loader-card" style="background: rgba(8, 12, 22, 0.95); backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px); border: 1px solid rgba(0, 229, 255, 0.25); border-radius: 20px; box-shadow: 0 24px 60px rgba(0,0,0,0.85), 0 0 30px rgba(0, 229, 255, 0.12); padding: 24px; min-width: 380px; max-width: 520px; color: #f1f5f9;">
         <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:12px;">
           <div style="font-size:15px; font-weight:700; color:#f1f5f9; display:flex; align-items:center; gap:8px;">
@@ -5576,310 +5609,310 @@
       </div>
     `;
 
-    loader.classList.add('active');
-    
-    const closeBtn = loader.querySelector('#myraa-close-loader');
-    if (closeBtn) {
-      closeBtn.onclick = () => {
-        loader.classList.remove('active');
-      };
-    }
+  loader.classList.add('active');
 
-    let current = 0;
-    let timer = null;
+  const closeBtn = loader.querySelector('#myraa-close-loader');
+  if (closeBtn) {
+    closeBtn.onclick = () => {
+      loader.classList.remove('active');
+    };
+  }
 
-    function renderStep(stepIndex) {
-      current = Math.max(0, Math.min(stepIndex, defaultSteps.length - 1));
-      const items = loader.querySelectorAll('.myraa-loader-item');
-      items.forEach((item, idx) => {
-        const iconSpan = item.querySelector('.loader-icon');
-        if (idx < current) {
-          item.style.color = '#94a3b8';
-          item.style.background = 'transparent';
-          if (iconSpan) iconSpan.innerHTML = '<span style="color:#00e5ff;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>';
-        } else if (idx === current) {
-          item.style.color = '#38bdf8';
-          item.style.background = 'rgba(56, 189, 248, 0.08)';
-          if (iconSpan) iconSpan.innerHTML = '<span style="color:#00e5ff; display:inline-block; animation:spinPulse 1.2s infinite ease-in-out;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>';
-        } else {
-          item.style.color = '#475569';
-          item.style.background = 'transparent';
-          if (iconSpan) iconSpan.innerHTML = '<span style="color:#475569;">○</span>';
-        }
-      });
-    }
+  let current = 0;
+  let timer = null;
 
-    function complete() {
-      if (timer) clearInterval(timer);
-      renderStep(defaultSteps.length);
-      const items = loader.querySelectorAll('.myraa-loader-item');
-      items.forEach((item) => {
+  function renderStep(stepIndex) {
+    current = Math.max(0, Math.min(stepIndex, defaultSteps.length - 1));
+    const items = loader.querySelectorAll('.myraa-loader-item');
+    items.forEach((item, idx) => {
+      const iconSpan = item.querySelector('.loader-icon');
+      if (idx < current) {
         item.style.color = '#94a3b8';
         item.style.background = 'transparent';
-        const iconSpan = item.querySelector('.loader-icon');
         if (iconSpan) iconSpan.innerHTML = '<span style="color:#00e5ff;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>';
-      });
-      setTimeout(() => {
-        loader.classList.remove('active');
-        if (onComplete) onComplete();
-      }, 800);
-    }
-
-    function close() {
-      if (timer) clearInterval(timer);
-      loader.classList.remove('active');
-    }
-
-    // Auto-advance if not controlled externally
-    timer = setInterval(() => {
-      current++;
-      if (current >= defaultSteps.length) {
-        complete();
+      } else if (idx === current) {
+        item.style.color = '#38bdf8';
+        item.style.background = 'rgba(56, 189, 248, 0.08)';
+        if (iconSpan) iconSpan.innerHTML = '<span style="color:#00e5ff; display:inline-block; animation:spinPulse 1.2s infinite ease-in-out;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>';
       } else {
-        renderStep(current);
+        item.style.color = '#475569';
+        item.style.background = 'transparent';
+        if (iconSpan) iconSpan.innerHTML = '<span style="color:#475569;">○</span>';
       }
-    }, 1800);
-
-    return {
-      setStep: (stepIdx) => {
-        if (timer) { clearInterval(timer); timer = null; }
-        renderStep(stepIdx);
-      },
-      nextStep: () => {
-        if (timer) { clearInterval(timer); timer = null; }
-        current++;
-        if (current >= defaultSteps.length) complete();
-        else renderStep(current);
-      },
-      complete,
-      close
-    };
-  }
-  window.myraaShowMultiStepLoader = showMultiStepLoader;
-
-  // ═══════════════════════════════════════════════════════════════════════════
-  // CODING AGENT UI — File Explorer, Diff Viewer, Terminal, Code Editor
-  // ═══════════════════════════════════════════════════════════════════════════
-
-  // ── File Explorer Panel ─────────────────────────────────────────────────────
-  function createFileExplorer(containerId, opts) {
-    var container = document.getElementById(containerId);
-    if (!container) return null;
-    var dir = (opts && opts.dir) || '';
-    var currentPath = dir;
-
-    var panel = document.createElement('div');
-    panel.id = 'myraa-file-explorer';
-    panel.style.cssText = 'position:relative;width:100%;height:100%;background:#0d1117;border:1px solid rgba(255,255,255,0.06);border-radius:8px;overflow:hidden;font-family:monospace;font-size:12px;color:#c9d1d9;';
-
-    panel.innerHTML = '<div style="padding:8px 12px;background:rgba(255,255,255,0.03);border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:8px;"><span style="color:#58a6ff;font-size:11px;font-weight:600;">EXPLORER</span><input id="myraa-explorer-path" type="text" value="' + dir + '" style="flex:1;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:4px;padding:4px 8px;color:#c9d1d9;font-size:11px;font-family:monospace;" /><button id="myraa-explorer-refresh" style="background:rgba(88,166,255,0.15);border:1px solid rgba(88,166,255,0.3);border-radius:4px;padding:4px 8px;color:#58a6ff;cursor:pointer;font-size:11px;">Refresh</button></div><div id="myraa-explorer-tree" style="padding:4px 0;overflow-y:auto;max-height:calc(100% - 40px);"></div>';
-    container.appendChild(panel);
-
-    var tree = panel.querySelector('#myraa-explorer-tree');
-    var pathInput = panel.querySelector('#myraa-explorer-path');
-    var refreshBtn = panel.querySelector('#myraa-explorer-refresh');
-
-    function renderTree(files, parent) {
-      parent.innerHTML = '';
-      if (!files || files.length === 0) { parent.innerHTML = '<div style="padding:12px;color:#484f58;text-align:center;">No files found</div>'; return; }
-      var dirs = files.filter(function(f) { return f.type === 'dir'; }).sort(function(a, b) { return a.name.localeCompare(b.name); });
-      var fileItems = files.filter(function(f) { return f.type === 'file'; }).sort(function(a, b) { return a.name.localeCompare(b.name); });
-      dirs.concat(fileItems).forEach(function(f) {
-        var item = document.createElement('div');
-        item.style.cssText = 'padding:3px 8px 3px 12px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:background 0.15s;';
-        var isDir = f.type === 'dir';
-        var ext = f.name.split('.').pop().toLowerCase();
-        var iconColors = { js: '#f1e05a', ts: '#3178c6', jsx: '#61dafb', tsx: '#3178c6', py: '#3572a5', html: '#e34c26', css: '#563d7c', json: '#f1e05a', md: '#083fa1', rs: '#dea584', go: '#00add8' };
-        var icon = isDir ? '<span style="color:#58a6ff;">[>]</span>' : '<span style="color:' + (iconColors[ext] || '#8b949e') + ';">--</span>';
-        item.innerHTML = '<span style="font-size:10px;">' + icon + '</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + f.name + '</span>';
-        item.onmouseover = function() { item.style.background = 'rgba(255,255,255,0.05)'; };
-        item.onmouseout = function() { item.style.background = 'transparent'; };
-        item.onclick = function() {
-          if (isDir) { currentPath = f.path || (currentPath + '/' + f.name); pathInput.value = currentPath; loadFiles(currentPath); }
-          else if (opts && opts.onFileClick) { opts.onFileClick(f.path || (currentPath + '/' + f.name)); }
-        };
-        parent.appendChild(item);
-      });
-    }
-
-    async function loadFiles(path) {
-      tree.innerHTML = '<div style="padding:12px;color:#484f58;">Loading...</div>';
-      try {
-        var res = await fetch('/api/vscode/files?dir=' + encodeURIComponent(path) + '&depth=2');
-        var data = await res.json();
-        if (data.ok) renderTree(data.files, tree);
-        else tree.innerHTML = '<div style="padding:12px;color:#f85149;">Error: ' + (data.error || 'Failed to load') + '</div>';
-      } catch (e) { tree.innerHTML = '<div style="padding:12px;color:#f85149;">Error: ' + e.message + '</div>'; }
-    }
-
-    refreshBtn.onclick = function() { loadFiles(pathInput.value); };
-    pathInput.onkeydown = function(e) { if (e.key === 'Enter') loadFiles(pathInput.value); };
-    if (dir) loadFiles(dir);
-    return { panel: panel, loadFiles: loadFiles, refresh: function() { loadFiles(pathInput.value); } };
+    });
   }
 
-  // ── Diff Viewer Panel ──────────────────────────────────────────────────────
-  function createDiffViewer(containerId, opts) {
-    var container = document.getElementById(containerId);
-    if (!container) return null;
-
-    var panel = document.createElement('div');
-    panel.id = 'myraa-diff-viewer';
-    panel.style.cssText = 'position:relative;width:100%;height:100%;background:#0d1117;border:1px solid rgba(255,255,255,0.06);border-radius:8px;overflow:hidden;font-family:monospace;font-size:12px;color:#c9d1d9;';
-
-    panel.innerHTML = '<div style="padding:8px 12px;background:rgba(255,255,255,0.03);border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:8px;"><span style="color:#3fb950;font-size:11px;font-weight:600;">DIFF</span><span id="myraa-diff-stats" style="color:#8b949e;font-size:10px;"></span><div style="flex:1;"></div></div><div id="myraa-diff-content" style="padding:0;overflow:auto;max-height:calc(100% - 40px);white-space:pre;"></div>';
-    container.appendChild(panel);
-
-    var content = panel.querySelector('#myraa-diff-content');
-    var stats = panel.querySelector('#myraa-diff-stats');
-
-    function renderDiff(diffText) {
-      content.innerHTML = '';
-      var lines = diffText.split('\n');
-      var additions = 0, deletions = 0;
-      lines.forEach(function(line) {
-        var lineEl = document.createElement('div');
-        lineEl.style.cssText = 'padding:1px 12px;border-bottom:1px solid rgba(255,255,255,0.02);min-height:20px;';
-        if (line.startsWith('+')) { lineEl.style.background = 'rgba(63,185,80,0.12)'; lineEl.style.color = '#3fb950'; additions++; }
-        else if (line.startsWith('-')) { lineEl.style.background = 'rgba(248,81,73,0.12)'; lineEl.style.color = '#f85149'; deletions++; }
-        else if (line.startsWith('@@')) { lineEl.style.background = 'rgba(88,166,255,0.08)'; lineEl.style.color = '#58a6ff'; }
-        else if (line.startsWith('diff') || line.startsWith('index') || line.startsWith('---') || line.startsWith('+++')) { lineEl.style.color = '#8b949e'; }
-        lineEl.textContent = line || ' ';
-        content.appendChild(lineEl);
-      });
-      stats.textContent = '+' + additions + ' -' + deletions + ' lines';
-    }
-
-    return { panel: panel, setDiff: renderDiff };
+  function complete() {
+    if (timer) clearInterval(timer);
+    renderStep(defaultSteps.length);
+    const items = loader.querySelectorAll('.myraa-loader-item');
+    items.forEach((item) => {
+      item.style.color = '#94a3b8';
+      item.style.background = 'transparent';
+      const iconSpan = item.querySelector('.loader-icon');
+      if (iconSpan) iconSpan.innerHTML = '<span style="color:#00e5ff;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>';
+    });
+    setTimeout(() => {
+      loader.classList.remove('active');
+      if (onComplete) onComplete();
+    }, 800);
   }
 
-  // ── Terminal Panel ─────────────────────────────────────────────────────────
-  function createTerminalPanel(containerId, opts) {
-    var container = document.getElementById(containerId);
-    if (!container) return null;
-
-    var panel = document.createElement('div');
-    panel.id = 'myraa-terminal-panel';
-    panel.style.cssText = 'position:relative;width:100%;height:100%;background:#0d1117;border:1px solid rgba(255,255,255,0.06);border-radius:8px;overflow:hidden;font-family:monospace;font-size:12px;color:#c9d1d9;display:flex;flex-direction:column;';
-
-    panel.innerHTML = '<div style="padding:6px 12px;background:rgba(255,255,255,0.03);border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:8px;"><span style="color:#d2a8ff;font-size:11px;font-weight:600;">TERMINAL</span><span id="myraa-terminal-status" style="color:#3fb950;font-size:10px;">Ready</span><div style="flex:1;"></div><button id="myraa-terminal-clear" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:4px;padding:3px 8px;color:#8b949e;cursor:pointer;font-size:10px;">Clear</button></div><div id="myraa-terminal-output" style="flex:1;padding:8px 12px;overflow-y:auto;white-space:pre-wrap;word-break:break-all;line-height:1.5;"></div><div style="padding:6px 12px;background:rgba(255,255,255,0.03);border-top:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:8px;"><span style="color:#3fb950;">$</span><input id="myraa-terminal-input" type="text" style="flex:1;background:transparent;border:none;color:#c9d1d9;font-family:monospace;font-size:12px;outline:none;" placeholder="Enter command..." /><button id="myraa-terminal-run" style="background:rgba(63,185,80,0.15);border:1px solid rgba(63,185,80,0.3);border-radius:4px;padding:4px 12px;color:#3fb950;cursor:pointer;font-size:11px;font-weight:600;">Run</button></div>';
-    container.appendChild(panel);
-
-    var output = panel.querySelector('#myraa-terminal-output');
-    var input = panel.querySelector('#myraa-terminal-input');
-    var runBtn = panel.querySelector('#myraa-terminal-run');
-    var clearBtn = panel.querySelector('#myraa-terminal-clear');
-    var statusEl = panel.querySelector('#myraa-terminal-status');
-    var history = [];
-    var historyIdx = -1;
-
-    function appendOutput(text, type) {
-      var span = document.createElement('span');
-      if (type === 'error') span.style.color = '#f85149';
-      else if (type === 'success') span.style.color = '#3fb950';
-      else if (type === 'info') span.style.color = '#58a6ff';
-      span.textContent = text + '\n';
-      output.appendChild(span);
-      output.scrollTop = output.scrollHeight;
-    }
-
-    async function runCommand(cmd) {
-      if (!cmd.trim()) return;
-      history.push(cmd);
-      historyIdx = history.length;
-      appendOutput('$ ' + cmd, 'info');
-      statusEl.textContent = 'Running...';
-      statusEl.style.color = '#d29922';
-      try {
-        var res = await fetch('/api/vscode/run-command', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ command: cmd, cwd: (opts && opts.cwd) || '' }) });
-        var data = await res.json();
-        if (data.output) appendOutput(data.output);
-        if (data.error) appendOutput(data.error, 'error');
-        statusEl.textContent = data.ok ? 'Ready' : 'Error';
-        statusEl.style.color = data.ok ? '#3fb950' : '#f85149';
-      } catch (e) { appendOutput('Error: ' + e.message, 'error'); statusEl.textContent = 'Error'; statusEl.style.color = '#f85149'; }
-    }
-
-    input.onkeydown = function(e) {
-      if (e.key === 'Enter') { runCommand(input.value); input.value = ''; }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); if (historyIdx > 0) { historyIdx--; input.value = history[historyIdx]; } }
-      else if (e.key === 'ArrowDown') { e.preventDefault(); if (historyIdx < history.length - 1) { historyIdx++; input.value = history[historyIdx]; } else { historyIdx = history.length; input.value = ''; } }
-    };
-    runBtn.onclick = function() { runCommand(input.value); input.value = ''; };
-    clearBtn.onclick = function() { output.innerHTML = ''; };
-
-    return { panel: panel, runCommand: runCommand, appendOutput: appendOutput, clear: function() { output.innerHTML = ''; } };
+  function close() {
+    if (timer) clearInterval(timer);
+    loader.classList.remove('active');
   }
 
-  // ── Code Editor Panel ──────────────────────────────────────────────────────
-  function createCodeEditor(containerId, opts) {
-    var container = document.getElementById(containerId);
-    if (!container) return null;
-
-    var panel = document.createElement('div');
-    panel.id = 'myraa-code-editor';
-    panel.style.cssText = 'position:relative;width:100%;height:100%;background:#0d1117;border:1px solid rgba(255,255,255,0.06);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;';
-
-    panel.innerHTML = '<div style="padding:6px 12px;background:rgba(255,255,255,0.03);border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:8px;"><span style="color:#e6edf3;font-size:11px;font-weight:600;">EDITOR</span><span id="myraa-editor-file" style="color:#8b949e;font-size:10px;">No file open</span><div style="flex:1;"></div><button id="myraa-editor-save" style="background:rgba(63,185,80,0.15);border:1px solid rgba(63,185,80,0.3);border-radius:4px;padding:3px 8px;color:#3fb950;cursor:pointer;font-size:10px;">Save</button></div><div style="flex:1;position:relative;overflow:hidden;"><textarea id="myraa-editor-textarea" style="width:100%;height:100%;background:#0d1117;border:none;color:#c9d1d9;font-family:monospace;font-size:13px;padding:12px;padding-left:52px;resize:none;outline:none;line-height:1.6;tab-size:2;" spellcheck="false" placeholder="Open a file to start editing..."></textarea></div><div style="padding:4px 12px;background:rgba(255,255,255,0.03);border-top:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:12px;font-size:10px;color:#484f58;"><span id="myraa-editor-pos">Ln 1, Col 1</span><span id="myraa-editor-lang">Plain Text</span><div style="flex:1;"></div><span id="myraa-editor-size">0 chars</span></div>';
-    container.appendChild(panel);
-
-    var textarea = panel.querySelector('#myraa-editor-textarea');
-    var fileLabel = panel.querySelector('#myraa-editor-file');
-    var posLabel = panel.querySelector('#myraa-editor-pos');
-    var langLabel = panel.querySelector('#myraa-editor-lang');
-    var sizeLabel = panel.querySelector('#myraa-editor-size');
-    var saveBtn = panel.querySelector('#myraa-editor-save');
-
-    var currentFile = null;
-
-    function updatePos() {
-      var val = textarea.value;
-      var pos = textarea.selectionStart;
-      var before = val.substring(0, pos);
-      var line = before.split('\n').length;
-      var col = pos - before.lastIndexOf('\n');
-      posLabel.textContent = 'Ln ' + line + ', Col ' + col;
+  // Auto-advance if not controlled externally
+  timer = setInterval(() => {
+    current++;
+    if (current >= defaultSteps.length) {
+      complete();
+    } else {
+      renderStep(current);
     }
+  }, 1800);
 
-    function getLang(file) {
-      if (!file) return 'Plain Text';
-      var ext = file.split('.').pop().toLowerCase();
-      var langs = { js: 'JavaScript', ts: 'TypeScript', jsx: 'JSX', tsx: 'TSX', py: 'Python', html: 'HTML', css: 'CSS', json: 'JSON', md: 'Markdown', rs: 'Rust', go: 'Go', java: 'Java', c: 'C', cpp: 'C++', cs: 'C#' };
-      return langs[ext] || 'Plain Text';
-    }
+  return {
+    setStep: (stepIdx) => {
+      if (timer) { clearInterval(timer); timer = null; }
+      renderStep(stepIdx);
+    },
+    nextStep: () => {
+      if (timer) { clearInterval(timer); timer = null; }
+      current++;
+      if (current >= defaultSteps.length) complete();
+      else renderStep(current);
+    },
+    complete,
+    close
+  };
+}
+window.myraaShowMultiStepLoader = showMultiStepLoader;
 
-    async function openFile(filePath) {
-      try {
-        var res = await fetch('/api/vscode/run-command', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ command: 'type "' + filePath + '"' }) });
-        var data = await res.json();
-        if (data.ok && data.output) {
-          textarea.value = data.output;
-          currentFile = filePath;
-          fileLabel.textContent = filePath.split(/[\\/]/).pop();
-          langLabel.textContent = getLang(filePath);
-          sizeLabel.textContent = data.output.length + ' chars';
-        } else { textarea.value = '// Error reading file'; }
-      } catch (e) { textarea.value = '// Error: ' + e.message; }
-    }
+// ═══════════════════════════════════════════════════════════════════════════
+// CODING AGENT UI — File Explorer, Diff Viewer, Terminal, Code Editor
+// ═══════════════════════════════════════════════════════════════════════════
 
-    textarea.oninput = function() { updatePos(); sizeLabel.textContent = textarea.value.length + ' chars'; };
-    textarea.onkeyup = updatePos;
-    textarea.onclick = updatePos;
-    textarea.onkeydown = function(e) {
-      if (e.key === 'Tab') { e.preventDefault(); var start = textarea.selectionStart; textarea.value = textarea.value.substring(0, start) + '  ' + textarea.value.substring(textarea.selectionEnd); textarea.selectionStart = textarea.selectionEnd = start + 2; }
-      if (e.key === 's' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); }
-    };
+// ── File Explorer Panel ─────────────────────────────────────────────────────
+function createFileExplorer(containerId, opts) {
+  var container = document.getElementById(containerId);
+  if (!container) return null;
+  var dir = (opts && opts.dir) || '';
+  var currentPath = dir;
 
-    saveBtn.onclick = function() {
-      if (!currentFile) return;
-      saveBtn.textContent = 'Saved!';
-      setTimeout(function() { saveBtn.textContent = 'Save'; }, 1500);
-    };
+  var panel = document.createElement('div');
+  panel.id = 'myraa-file-explorer';
+  panel.style.cssText = 'position:relative;width:100%;height:100%;background:#0d1117;border:1px solid rgba(255,255,255,0.06);border-radius:8px;overflow:hidden;font-family:monospace;font-size:12px;color:#c9d1d9;';
 
-    return { panel: panel, openFile: openFile, getContent: function() { return textarea.value; }, setContent: function(c) { textarea.value = c; sizeLabel.textContent = c.length + ' chars'; } };
+  panel.innerHTML = '<div style="padding:8px 12px;background:rgba(255,255,255,0.03);border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:8px;"><span style="color:#58a6ff;font-size:11px;font-weight:600;">EXPLORER</span><input id="myraa-explorer-path" type="text" value="' + dir + '" style="flex:1;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:4px;padding:4px 8px;color:#c9d1d9;font-size:11px;font-family:monospace;" /><button id="myraa-explorer-refresh" style="background:rgba(88,166,255,0.15);border:1px solid rgba(88,166,255,0.3);border-radius:4px;padding:4px 8px;color:#58a6ff;cursor:pointer;font-size:11px;">Refresh</button></div><div id="myraa-explorer-tree" style="padding:4px 0;overflow-y:auto;max-height:calc(100% - 40px);"></div>';
+  container.appendChild(panel);
+
+  var tree = panel.querySelector('#myraa-explorer-tree');
+  var pathInput = panel.querySelector('#myraa-explorer-path');
+  var refreshBtn = panel.querySelector('#myraa-explorer-refresh');
+
+  function renderTree(files, parent) {
+    parent.innerHTML = '';
+    if (!files || files.length === 0) { parent.innerHTML = '<div style="padding:12px;color:#484f58;text-align:center;">No files found</div>'; return; }
+    var dirs = files.filter(function (f) { return f.type === 'dir'; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+    var fileItems = files.filter(function (f) { return f.type === 'file'; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+    dirs.concat(fileItems).forEach(function (f) {
+      var item = document.createElement('div');
+      item.style.cssText = 'padding:3px 8px 3px 12px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:background 0.15s;';
+      var isDir = f.type === 'dir';
+      var ext = f.name.split('.').pop().toLowerCase();
+      var iconColors = { js: '#f1e05a', ts: '#3178c6', jsx: '#61dafb', tsx: '#3178c6', py: '#3572a5', html: '#e34c26', css: '#563d7c', json: '#f1e05a', md: '#083fa1', rs: '#dea584', go: '#00add8' };
+      var icon = isDir ? '<span style="color:#58a6ff;">[>]</span>' : '<span style="color:' + (iconColors[ext] || '#8b949e') + ';">--</span>';
+      item.innerHTML = '<span style="font-size:10px;">' + icon + '</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + f.name + '</span>';
+      item.onmouseover = function () { item.style.background = 'rgba(255,255,255,0.05)'; };
+      item.onmouseout = function () { item.style.background = 'transparent'; };
+      item.onclick = function () {
+        if (isDir) { currentPath = f.path || (currentPath + '/' + f.name); pathInput.value = currentPath; loadFiles(currentPath); }
+        else if (opts && opts.onFileClick) { opts.onFileClick(f.path || (currentPath + '/' + f.name)); }
+      };
+      parent.appendChild(item);
+    });
   }
 
-  window.myraaCreateFileExplorer = createFileExplorer;
-  window.myraaCreateDiffViewer = createDiffViewer;
-  window.myraaCreateTerminalPanel = createTerminalPanel;
-  window.myraaCreateCodeEditor = createCodeEditor;
+  async function loadFiles(path) {
+    tree.innerHTML = '<div style="padding:12px;color:#484f58;">Loading...</div>';
+    try {
+      var res = await fetch('/api/vscode/files?dir=' + encodeURIComponent(path) + '&depth=2');
+      var data = await res.json();
+      if (data.ok) renderTree(data.files, tree);
+      else tree.innerHTML = '<div style="padding:12px;color:#f85149;">Error: ' + (data.error || 'Failed to load') + '</div>';
+    } catch (e) { tree.innerHTML = '<div style="padding:12px;color:#f85149;">Error: ' + e.message + '</div>'; }
+  }
+
+  refreshBtn.onclick = function () { loadFiles(pathInput.value); };
+  pathInput.onkeydown = function (e) { if (e.key === 'Enter') loadFiles(pathInput.value); };
+  if (dir) loadFiles(dir);
+  return { panel: panel, loadFiles: loadFiles, refresh: function () { loadFiles(pathInput.value); } };
+}
+
+// ── Diff Viewer Panel ──────────────────────────────────────────────────────
+function createDiffViewer(containerId, opts) {
+  var container = document.getElementById(containerId);
+  if (!container) return null;
+
+  var panel = document.createElement('div');
+  panel.id = 'myraa-diff-viewer';
+  panel.style.cssText = 'position:relative;width:100%;height:100%;background:#0d1117;border:1px solid rgba(255,255,255,0.06);border-radius:8px;overflow:hidden;font-family:monospace;font-size:12px;color:#c9d1d9;';
+
+  panel.innerHTML = '<div style="padding:8px 12px;background:rgba(255,255,255,0.03);border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:8px;"><span style="color:#3fb950;font-size:11px;font-weight:600;">DIFF</span><span id="myraa-diff-stats" style="color:#8b949e;font-size:10px;"></span><div style="flex:1;"></div></div><div id="myraa-diff-content" style="padding:0;overflow:auto;max-height:calc(100% - 40px);white-space:pre;"></div>';
+  container.appendChild(panel);
+
+  var content = panel.querySelector('#myraa-diff-content');
+  var stats = panel.querySelector('#myraa-diff-stats');
+
+  function renderDiff(diffText) {
+    content.innerHTML = '';
+    var lines = diffText.split('\n');
+    var additions = 0, deletions = 0;
+    lines.forEach(function (line) {
+      var lineEl = document.createElement('div');
+      lineEl.style.cssText = 'padding:1px 12px;border-bottom:1px solid rgba(255,255,255,0.02);min-height:20px;';
+      if (line.startsWith('+')) { lineEl.style.background = 'rgba(63,185,80,0.12)'; lineEl.style.color = '#3fb950'; additions++; }
+      else if (line.startsWith('-')) { lineEl.style.background = 'rgba(248,81,73,0.12)'; lineEl.style.color = '#f85149'; deletions++; }
+      else if (line.startsWith('@@')) { lineEl.style.background = 'rgba(88,166,255,0.08)'; lineEl.style.color = '#58a6ff'; }
+      else if (line.startsWith('diff') || line.startsWith('index') || line.startsWith('---') || line.startsWith('+++')) { lineEl.style.color = '#8b949e'; }
+      lineEl.textContent = line || ' ';
+      content.appendChild(lineEl);
+    });
+    stats.textContent = '+' + additions + ' -' + deletions + ' lines';
+  }
+
+  return { panel: panel, setDiff: renderDiff };
+}
+
+// ── Terminal Panel ─────────────────────────────────────────────────────────
+function createTerminalPanel(containerId, opts) {
+  var container = document.getElementById(containerId);
+  if (!container) return null;
+
+  var panel = document.createElement('div');
+  panel.id = 'myraa-terminal-panel';
+  panel.style.cssText = 'position:relative;width:100%;height:100%;background:#0d1117;border:1px solid rgba(255,255,255,0.06);border-radius:8px;overflow:hidden;font-family:monospace;font-size:12px;color:#c9d1d9;display:flex;flex-direction:column;';
+
+  panel.innerHTML = '<div style="padding:6px 12px;background:rgba(255,255,255,0.03);border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:8px;"><span style="color:#d2a8ff;font-size:11px;font-weight:600;">TERMINAL</span><span id="myraa-terminal-status" style="color:#3fb950;font-size:10px;">Ready</span><div style="flex:1;"></div><button id="myraa-terminal-clear" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:4px;padding:3px 8px;color:#8b949e;cursor:pointer;font-size:10px;">Clear</button></div><div id="myraa-terminal-output" style="flex:1;padding:8px 12px;overflow-y:auto;white-space:pre-wrap;word-break:break-all;line-height:1.5;"></div><div style="padding:6px 12px;background:rgba(255,255,255,0.03);border-top:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:8px;"><span style="color:#3fb950;">$</span><input id="myraa-terminal-input" type="text" style="flex:1;background:transparent;border:none;color:#c9d1d9;font-family:monospace;font-size:12px;outline:none;" placeholder="Enter command..." /><button id="myraa-terminal-run" style="background:rgba(63,185,80,0.15);border:1px solid rgba(63,185,80,0.3);border-radius:4px;padding:4px 12px;color:#3fb950;cursor:pointer;font-size:11px;font-weight:600;">Run</button></div>';
+  container.appendChild(panel);
+
+  var output = panel.querySelector('#myraa-terminal-output');
+  var input = panel.querySelector('#myraa-terminal-input');
+  var runBtn = panel.querySelector('#myraa-terminal-run');
+  var clearBtn = panel.querySelector('#myraa-terminal-clear');
+  var statusEl = panel.querySelector('#myraa-terminal-status');
+  var history = [];
+  var historyIdx = -1;
+
+  function appendOutput(text, type) {
+    var span = document.createElement('span');
+    if (type === 'error') span.style.color = '#f85149';
+    else if (type === 'success') span.style.color = '#3fb950';
+    else if (type === 'info') span.style.color = '#58a6ff';
+    span.textContent = text + '\n';
+    output.appendChild(span);
+    output.scrollTop = output.scrollHeight;
+  }
+
+  async function runCommand(cmd) {
+    if (!cmd.trim()) return;
+    history.push(cmd);
+    historyIdx = history.length;
+    appendOutput('$ ' + cmd, 'info');
+    statusEl.textContent = 'Running...';
+    statusEl.style.color = '#d29922';
+    try {
+      var res = await fetch('/api/vscode/run-command', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ command: cmd, cwd: (opts && opts.cwd) || '' }) });
+      var data = await res.json();
+      if (data.output) appendOutput(data.output);
+      if (data.error) appendOutput(data.error, 'error');
+      statusEl.textContent = data.ok ? 'Ready' : 'Error';
+      statusEl.style.color = data.ok ? '#3fb950' : '#f85149';
+    } catch (e) { appendOutput('Error: ' + e.message, 'error'); statusEl.textContent = 'Error'; statusEl.style.color = '#f85149'; }
+  }
+
+  input.onkeydown = function (e) {
+    if (e.key === 'Enter') { runCommand(input.value); input.value = ''; }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); if (historyIdx > 0) { historyIdx--; input.value = history[historyIdx]; } }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); if (historyIdx < history.length - 1) { historyIdx++; input.value = history[historyIdx]; } else { historyIdx = history.length; input.value = ''; } }
+  };
+  runBtn.onclick = function () { runCommand(input.value); input.value = ''; };
+  clearBtn.onclick = function () { output.innerHTML = ''; };
+
+  return { panel: panel, runCommand: runCommand, appendOutput: appendOutput, clear: function () { output.innerHTML = ''; } };
+}
+
+// ── Code Editor Panel ──────────────────────────────────────────────────────
+function createCodeEditor(containerId, opts) {
+  var container = document.getElementById(containerId);
+  if (!container) return null;
+
+  var panel = document.createElement('div');
+  panel.id = 'myraa-code-editor';
+  panel.style.cssText = 'position:relative;width:100%;height:100%;background:#0d1117;border:1px solid rgba(255,255,255,0.06);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;';
+
+  panel.innerHTML = '<div style="padding:6px 12px;background:rgba(255,255,255,0.03);border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:8px;"><span style="color:#e6edf3;font-size:11px;font-weight:600;">EDITOR</span><span id="myraa-editor-file" style="color:#8b949e;font-size:10px;">No file open</span><div style="flex:1;"></div><button id="myraa-editor-save" style="background:rgba(63,185,80,0.15);border:1px solid rgba(63,185,80,0.3);border-radius:4px;padding:3px 8px;color:#3fb950;cursor:pointer;font-size:10px;">Save</button></div><div style="flex:1;position:relative;overflow:hidden;"><textarea id="myraa-editor-textarea" style="width:100%;height:100%;background:#0d1117;border:none;color:#c9d1d9;font-family:monospace;font-size:13px;padding:12px;padding-left:52px;resize:none;outline:none;line-height:1.6;tab-size:2;" spellcheck="false" placeholder="Open a file to start editing..."></textarea></div><div style="padding:4px 12px;background:rgba(255,255,255,0.03);border-top:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:12px;font-size:10px;color:#484f58;"><span id="myraa-editor-pos">Ln 1, Col 1</span><span id="myraa-editor-lang">Plain Text</span><div style="flex:1;"></div><span id="myraa-editor-size">0 chars</span></div>';
+  container.appendChild(panel);
+
+  var textarea = panel.querySelector('#myraa-editor-textarea');
+  var fileLabel = panel.querySelector('#myraa-editor-file');
+  var posLabel = panel.querySelector('#myraa-editor-pos');
+  var langLabel = panel.querySelector('#myraa-editor-lang');
+  var sizeLabel = panel.querySelector('#myraa-editor-size');
+  var saveBtn = panel.querySelector('#myraa-editor-save');
+
+  var currentFile = null;
+
+  function updatePos() {
+    var val = textarea.value;
+    var pos = textarea.selectionStart;
+    var before = val.substring(0, pos);
+    var line = before.split('\n').length;
+    var col = pos - before.lastIndexOf('\n');
+    posLabel.textContent = 'Ln ' + line + ', Col ' + col;
+  }
+
+  function getLang(file) {
+    if (!file) return 'Plain Text';
+    var ext = file.split('.').pop().toLowerCase();
+    var langs = { js: 'JavaScript', ts: 'TypeScript', jsx: 'JSX', tsx: 'TSX', py: 'Python', html: 'HTML', css: 'CSS', json: 'JSON', md: 'Markdown', rs: 'Rust', go: 'Go', java: 'Java', c: 'C', cpp: 'C++', cs: 'C#' };
+    return langs[ext] || 'Plain Text';
+  }
+
+  async function openFile(filePath) {
+    try {
+      var res = await fetch('/api/vscode/run-command', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ command: 'type "' + filePath + '"' }) });
+      var data = await res.json();
+      if (data.ok && data.output) {
+        textarea.value = data.output;
+        currentFile = filePath;
+        fileLabel.textContent = filePath.split(/[\\/]/).pop();
+        langLabel.textContent = getLang(filePath);
+        sizeLabel.textContent = data.output.length + ' chars';
+      } else { textarea.value = '// Error reading file'; }
+    } catch (e) { textarea.value = '// Error: ' + e.message; }
+  }
+
+  textarea.oninput = function () { updatePos(); sizeLabel.textContent = textarea.value.length + ' chars'; };
+  textarea.onkeyup = updatePos;
+  textarea.onclick = updatePos;
+  textarea.onkeydown = function (e) {
+    if (e.key === 'Tab') { e.preventDefault(); var start = textarea.selectionStart; textarea.value = textarea.value.substring(0, start) + '  ' + textarea.value.substring(textarea.selectionEnd); textarea.selectionStart = textarea.selectionEnd = start + 2; }
+    if (e.key === 's' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); }
+  };
+
+  saveBtn.onclick = function () {
+    if (!currentFile) return;
+    saveBtn.textContent = 'Saved!';
+    setTimeout(function () { saveBtn.textContent = 'Save'; }, 1500);
+  };
+
+  return { panel: panel, openFile: openFile, getContent: function () { return textarea.value; }, setContent: function (c) { textarea.value = c; sizeLabel.textContent = c.length + ' chars'; } };
+}
+
+window.myraaCreateFileExplorer = createFileExplorer;
+window.myraaCreateDiffViewer = createDiffViewer;
+window.myraaCreateTerminalPanel = createTerminalPanel;
+window.myraaCreateCodeEditor = createCodeEditor;
