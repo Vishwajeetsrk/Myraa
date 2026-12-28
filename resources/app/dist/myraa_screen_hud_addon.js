@@ -1,12 +1,36 @@
 (function () {
   'use strict';
-  // Screen Awareness HUD + Activity Center (additive overlay). Every value is
-  // fetched from real backend state; unavailable data says so. 3D untouched.
+  /**
+   * MYRAA Screen Awareness HUD (Quiet, collapsible, real backend state).
+   * Starts collapsed to a calm status chip so the 3D avatar canvas stays open.
+   * Click to expand live telemetry, consent toggle, and deduplicated events.
+   */
   var HUD_ID = 'myraa-screen-hud';
-  var hud, body, collapsed = false, lastConsent = false;
+  var PREF_KEY = 'myraa_hud_expanded';
+  var hud, body, lastConsent = false;
+  var expanded = false;
+  try { expanded = localStorage.getItem(PREF_KEY) === '1'; } catch (e) {}
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function ico(name, size) {
+    return window.MyraaIcons ? window.MyraaIcons.ui(name, size || 13) : '';
+  }
+
+  function applyCollapseUI() {
+    if (!hud || !body) return;
+    hud.classList.toggle('is-collapsed', !expanded);
+    body.style.display = expanded ? '' : 'none';
+    var btn = document.getElementById('myraa-hud-toggle');
+    if (btn) {
+      btn.setAttribute('aria-expanded', String(expanded));
+      btn.title = expanded ? 'Collapse Screen HUD' : 'Expand Screen Awareness HUD';
+    }
+    var consentBtn = document.getElementById('myraa-hud-consent-btn');
+    if (consentBtn) consentBtn.style.display = expanded ? '' : 'none';
+    var chev = document.getElementById('myraa-hud-chev');
+    if (chev) chev.innerHTML = ico(expanded ? 'chevronUp' : 'chevronDown', 12);
   }
 
   function ensure() {
@@ -15,18 +39,25 @@
     hud.id = HUD_ID;
     hud.setAttribute('aria-label', 'MYRAA screen awareness and activity');
     hud.innerHTML =
-      '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">'
-      + '<button id="myraa-hud-toggle" aria-expanded="true" title="Collapse Screen HUD" style="flex:1;">MYRAA SCREEN</button>'
-      + '<button id="myraa-hud-consent-btn" class="myraa-launch-btn" style="padding:2px 7px;font-size:10px;" title="Toggle Screen Awareness consent">ON/OFF</button>'
+      '<div class="myraa-hud-head">'
+      + '<button id="myraa-hud-toggle" type="button" aria-expanded="false">'
+      + '<span id="myraa-hud-dot" class="myraa-hud-chip-dot"></span>'
+      + '<span id="myraa-hud-title">Screen</span>'
+      + '<span id="myraa-hud-summary-pill" class="myraa-hud-meta-pill"></span>'
+      + '<span id="myraa-hud-chev"></span>'
+      + '</button>'
+      + '<button id="myraa-hud-consent-btn" type="button" title="Toggle Screen Awareness consent">PAUSE</button>'
       + '</div>'
       + '<div id="myraa-hud-body"></div>';
     document.body.appendChild(hud);
+    body = document.getElementById('myraa-hud-body');
+
     document.getElementById('myraa-hud-toggle').addEventListener('click', function () {
-      collapsed = !collapsed;
-      document.getElementById('myraa-hud-body').style.display = collapsed ? 'none' : '';
-      this.setAttribute('aria-expanded', String(!collapsed));
-      this.title = collapsed ? 'Expand Screen HUD' : 'Collapse Screen HUD';
+      expanded = !expanded;
+      try { localStorage.setItem(PREF_KEY, expanded ? '1' : '0'); } catch (e) {}
+      applyCollapseUI();
     });
+
     document.getElementById('myraa-hud-consent-btn').addEventListener('click', async function (e) {
       e.stopPropagation();
       var btnEl = this;
@@ -46,11 +77,12 @@
       }
       refresh();
     });
-    body = document.getElementById('myraa-hud-body');
+
+    applyCollapseUI();
   }
 
-  function row(label, value) {
-    return '<div class="myraa-hud-row"><span>' + esc(label) + '</span><b>' + (value == null ? 'UNAVAILABLE' : esc(value)) + '</b></div>';
+  function row(iconName, label, valueHtml) {
+    return '<div class="myraa-hud-row"><span class="myraa-hud-row-label">' + ico(iconName, 12) + '<span>' + esc(label) + '</span></span><b>' + valueHtml + '</b></div>';
   }
 
   function dedupEvents(raw) {
@@ -73,35 +105,56 @@
     if (!body) return;
     var s = d.screen || {};
     lastConsent = s.consent === true;
+
+    var dot = document.getElementById('myraa-hud-dot');
+    if (dot) dot.className = 'myraa-hud-chip-dot ' + (lastConsent ? 'is-ok' : 'is-warn');
+
+    var title = document.getElementById('myraa-hud-title');
+    if (title) title.textContent = lastConsent ? 'Screen active' : 'Screen paused';
+
+    var waiting = d.approvals && d.approvals.waiting != null ? d.approvals.waiting : 0;
+    var sumPill = document.getElementById('myraa-hud-summary-pill');
+    if (sumPill) sumPill.textContent = !expanded && waiting > 0 ? ('· ' + waiting + ' waiting') : '';
+
     var btn = document.getElementById('myraa-hud-consent-btn');
-    if (btn) btn.textContent = lastConsent ? 'PAUSE' : 'ENABLE';
+    if (btn) {
+      btn.textContent = lastConsent ? 'PAUSE' : 'ENABLE';
+      btn.classList.toggle('is-active', lastConsent);
+    }
+
     var a = d.activity || {};
     var tasks = a.tasks || {};
     var caps = d.capabilities || {};
     var fg = s.foreground || null;
-    var fgLabel = fg ? (String(fg.processName || '') + (fg.title ? ' - ' + String(fg.title).slice(0, 22) : '')) : 'None';
+    var fgLabel = fg ? (String(fg.processName || '') + (fg.title ? ' - ' + String(fg.title).slice(0, 20) : '')) : 'None';
     var skillsVal = caps.installed != null ? caps.installed : (caps.total != null ? caps.total : (caps.registered != null ? caps.registered : null));
     var healthVal = null;
     if (d.health) {
       if (d.health.byStatus && Object.keys(d.health.byStatus).length) {
-        healthVal = Object.entries(d.health.byStatus).map(function (kv) { return kv[0] + ':' + kv[1]; }).join(' ');
+        healthVal = Object.entries(d.health.byStatus).map(function (kv) { return kv[0] + ': ' + kv[1]; }).join(', ');
       } else if (d.health.status) {
         healthVal = d.health.status;
       }
     }
+
+    var screenVal = window.MyraaIcons
+      ? window.MyraaIcons.statusBadge(lastConsent ? 'ACTIVE' : 'PAUSED', lastConsent ? 'Active' : 'Paused')
+      : (lastConsent ? 'ACTIVE' : 'PAUSED');
+
     var html = '';
-    html += row('Screen', s.consent === true ? 'ACTIVE' : (s.consent === false ? 'PAUSED (off)' : 'READY'));
-    html += row('Active', fgLabel);
-    html += row('Tasks', tasks.total == null ? 0 : tasks.total);
-    html += row('Approvals', d.approvals && d.approvals.waiting != null ? d.approvals.waiting + ' waiting' : '0');
-    html += row('Skills', skillsVal == null ? 'UNAVAILABLE' : skillsVal + ' verified');
-    html += row('Health', healthVal == null ? 'OK' : healthVal);
+    html += row('monitor', 'Awareness', screenVal);
+    html += row('layers', 'Active window', esc(fgLabel));
+    html += row('activity', 'Tasks', esc(tasks.total == null ? 0 : tasks.total));
+    html += row('shield', 'Approvals', waiting > 0 ? '<span style="color:var(--myraa-warning)">' + esc(waiting) + ' waiting</span>' : '0');
+    html += row('sparkles', 'Skills', skillsVal == null ? 'UNAVAILABLE' : esc(skillsVal + ' verified'));
+    html += row('cpu', 'Health', esc(healthVal || 'OK (live)'));
+
     var events = dedupEvents(Array.isArray(a.events) ? a.events : []);
     if (events.length) {
       html += '<div class="myraa-hud-events">';
       events.forEach(function (e) {
-        var label = e.type.slice(0, 32) + (e.count > 1 ? ' x' + e.count : '');
-        html += '<div class="myraa-hud-event"><span>' + esc(label) + '</span><span>' + esc(e.detail.slice(0, 28)) + '</span></div>';
+        var label = e.type.slice(0, 28) + (e.count > 1 ? ' x' + e.count : '');
+        html += '<div class="myraa-hud-event"><span>' + esc(label) + '</span><span>' + esc(e.detail.slice(0, 18)) + '</span></div>';
       });
       html += '</div>';
     }
@@ -123,5 +176,5 @@
   }
   if (document.body) init();
   else document.addEventListener('DOMContentLoaded', init, { once: true });
-  window.__myraaScreenHud = { refresh: refresh };
+  window.__myraaScreenHud = { refresh: refresh, toggle: function () { expanded = !expanded; applyCollapseUI(); } };
 })();

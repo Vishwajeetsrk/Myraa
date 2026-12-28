@@ -22,11 +22,13 @@ header {
   min-height: var(--myraa-header-h);
 }
 
-/* Floating universal-control bar must not cover the native header controls. */
+/* Floating universal-control bar sits cleanly inside the empty top-header lane, never over the avatar. */
 #myraa-uctrl-top-bar {
-  top: 66px !important;
+  top: 12px !important;
+  left: 168px !important;
+  transform: none !important;
   z-index: 60 !important;
-  max-width: calc(100vw - 32px);
+  max-width: calc(100vw - 540px);
 }
 
 /* Panels and modals: never clip content. The global body is overflow:hidden,
@@ -58,7 +60,8 @@ header {
     min-width: 120px !important;
   }
   #myraa-uctrl-top-bar {
-    top: 62px !important;
+    top: 12px !important;
+    left: 148px !important;
   }
 }
 

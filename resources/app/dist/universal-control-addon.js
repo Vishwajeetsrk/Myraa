@@ -32,21 +32,23 @@
 
     const fixedBar = document.createElement('div');
     fixedBar.id = 'myraa-uctrl-top-bar';
-    fixedBar.style.cssText = 'position:fixed;top:66px;left:50%;transform:translateX(-50%);right:auto;z-index:60;display:flex;align-items:center;gap:8px;pointer-events:auto;';
+    fixedBar.style.cssText = 'position:fixed;top:12px;left:168px;transform:none;z-index:60;display:flex;align-items:center;gap:6px;pointer-events:auto;';
 
-    // Passive Learning Pill Indicator
+    // Passive Learning Pill Indicator (quiet header chip)
     const pill = document.createElement('div');
     pill.id = 'myraa-passive-global-pill';
-    pill.style.cssText = 'display:inline-flex;align-items:center;gap:6px;font-family:monospace;font-size:11px;padding:5px 12px;border-radius:9999px;background:rgba(15,23,42,0.85);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.15);color:#94a3b8;cursor:pointer;user-select:none;transition:all 0.2s;';
+    pill.style.cssText = 'display:inline-flex;align-items:center;gap:6px;font-size:11.5px;height:32px;padding:0 11px;border-radius:8px;background:rgba(15,23,42,0.56);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.09);color:#94a3b8;cursor:pointer;user-select:none;';
     pill.title = 'Universal Control & Continuous Learning Hub';
-    pill.innerHTML = '<span id="global-passive-dot" style="width:7px;height:7px;border-radius:50%;background:#64748b;display:inline-block;"></span><span id="global-passive-text" style="color:#94a3b8;font-weight:600;">LEARNING: IDLE</span>';
+    pill.innerHTML = '<span id="global-passive-dot" style="width:6px;height:6px;border-radius:50%;background:#64748b;display:inline-block;"></span><span id="global-passive-text" style="color:#94a3b8;font-weight:500;">Idle</span>';
     pill.onclick = () => window.openMyraaUniversalControl();
 
     const btn = document.createElement('button');
     btn.id = 'myraa-uctrl-top-btn';
+    btn.type = 'button';
     btn.className = 'myraa-btn';
-    btn.style.cssText = 'display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;padding:6px 14px;border-radius:8px;background:linear-gradient(135deg,rgba(0,229,255,0.18),rgba(59,130,246,0.18));border:1px solid rgba(0,229,255,0.45);color:#00e5ff;cursor:pointer;backdrop-filter:blur(8px);transition:all 0.2s;';
-    btn.innerHTML = '<span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span> <span>App Control & Learn</span>';
+    btn.style.cssText = 'display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:500;height:32px;padding:0 11px;border-radius:8px;background:rgba(15,23,42,0.56);border:1px solid rgba(255,255,255,0.09);color:#f1f5f9;cursor:pointer;backdrop-filter:blur(14px);';
+    btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>App Control</span>';
+    btn.title = 'Universal App Control & Continuous Learning';
     btn.onclick = () => window.openMyraaUniversalControl();
 
     fixedBar.appendChild(pill);
@@ -75,11 +77,11 @@
     const modalText = document.getElementById('modal-passive-text');
     const modalPill = document.getElementById('modal-passive-pill');
 
-    const color = isActive ? '#ef4444' : '#64748b';
-    const text = isActive ? 'LEARNING: RECORDING' : 'LEARNING: IDLE';
+    const color = isActive ? '#f87171' : '#64748b';
+    const text = isActive ? 'Recording' : 'Learn idle';
     const textColor = isActive ? '#f87171' : '#94a3b8';
-    const borderColor = isActive ? 'rgba(239, 68, 68, 0.5)' : 'rgba(255, 255, 255, 0.12)';
-    const shadow = isActive ? '0 0 8px #ef4444' : 'none';
+    const borderColor = isActive ? 'rgba(248, 113, 113, 0.42)' : 'rgba(255, 255, 255, 0.09)';
+    const shadow = isActive ? '0 0 6px rgba(248, 113, 113, 0.65)' : 'none';
 
     if (globalDot) {
       globalDot.style.background = color;

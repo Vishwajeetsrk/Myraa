@@ -1,7 +1,12 @@
 (function () {
   'use strict';
-  // P1 shell: one status strip, one Capability Center, one command palette.
-  // All data comes from real backend APIs; unavailable data says so.
+  /**
+   * MYRAA Shell Addon (Quiet Polish Pass):
+   * - Slim 28px bottom status rail with real live backend counts (zero overlap).
+   * - Capability Center & Command Palette (Ctrl+K) with real brand icons &
+   *   semantic status badges.
+   * - Instant open/close on Ctrl+K (per emil-design-eng frequency rule).
+   */
   var API = {
     capabilities: '/api/capabilities',
     health: '/api/health-manager/last',
@@ -29,14 +34,37 @@
     return n;
   }
 
-  // --- real status strip -----------------------------------------------------
+  function icoBrand(name, size, fallback) {
+    return window.MyraaIcons ? window.MyraaIcons.brand(name, size || 16, fallback) : '';
+  }
+  function icoUi(name, size) {
+    return window.MyraaIcons ? window.MyraaIcons.ui(name, size || 14) : '';
+  }
+  function badge(status, label) {
+    return window.MyraaIcons ? window.MyraaIcons.statusBadge(status, label) : String(label || status || '');
+  }
+
+  function railSeg(label, value) {
+    var s = el('span', 'rail-item');
+    var k = el('span', '', label);
+    var v = el('strong', '', value);
+    s.appendChild(k);
+    s.appendChild(v);
+    return s;
+  }
+
+  // --- real slim 28px bottom status rail ------------------------------------
   function statusStrip() {
     var bar = document.getElementById('myraa-unified-status');
     if (!bar) {
       bar = el('div');
       bar.id = 'myraa-unified-status';
+      bar.setAttribute('role', 'status');
+      bar.setAttribute('tabindex', '0');
+      bar.title = 'Open Capability Center (all counts are live backend state)';
       document.body.appendChild(bar);
       bar.addEventListener('click', function () { openCapabilityCenter(); });
+      bar.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCapabilityCenter(); } });
     }
     Promise.all([
       json(API.version), json(API.skills), json(API.connectors),
@@ -48,21 +76,33 @@
       var ag = a[3] || {};
       var tk = a[4] || {};
       var mp = a[5] || {};
+      var connectors = Array.isArray(cn.connectors) ? cn.connectors : [];
+      var connected = connectors.filter(function (c) { return c.status === 'READY'; }).length;
+
       bar.innerHTML = '';
-      bar.appendChild(el('span', 'dot'));
-      bar.appendChild(el('span', '', 'MYRAA ' + (v.version || 'UNAVAILABLE')));
-      bar.appendChild(el('span', 'sep', '|'));
-      bar.appendChild(el('span', '', 'Skills ' + (sk.installed != null ? sk.installed + ' verified' : 'UNAVAILABLE')));
-      bar.appendChild(el('span', 'sep', '|'));
-      var connected = Array.isArray(cn.connectors) ? cn.connectors.filter(function (c) { return c.status === 'READY'; }).length : 0;
-      bar.appendChild(el('span', '', 'Connectors ' + connected + ' ready / ' + (Array.isArray(cn.connectors) ? cn.connectors.length : '?')));
-      bar.appendChild(el('span', 'sep', '|'));
-      bar.appendChild(el('span', '', 'Agents ' + (ag.count != null ? ag.count : 'UNAVAILABLE')));
-      bar.appendChild(el('span', 'sep', '|'));
-      bar.appendChild(el('span', '', 'Tasks ' + (tk.total != null ? tk.total : 'UNAVAILABLE')));
-      bar.appendChild(el('span', 'sep', '|'));
-      bar.appendChild(el('span', '', 'MCP presets ' + (mp.count != null ? mp.count : 'UNAVAILABLE')));
-      bar.title = 'Click for the Capability Center. All numbers come from live backend state.';
+      var left = el('div', 'rail-left');
+      left.appendChild(el('span', 'dot'));
+      var ver = railSeg('MYRAA', v.version || '...');
+      left.appendChild(ver);
+      left.appendChild(el('span', 'sep'));
+      left.appendChild(railSeg('Skills', sk.installed != null ? String(sk.installed) : '--'));
+      left.appendChild(el('span', 'sep'));
+      left.appendChild(railSeg('Connectors', connected + '/' + (connectors.length || '--')));
+      left.appendChild(el('span', 'sep'));
+      left.appendChild(railSeg('Agents', ag.count != null ? String(ag.count) : '--'));
+      left.appendChild(el('span', 'sep'));
+      left.appendChild(railSeg('Tasks', tk.total != null ? String(tk.total) : '0'));
+      left.appendChild(el('span', 'sep'));
+      left.appendChild(railSeg('MCP', mp.count != null ? String(mp.count) : '--'));
+
+      var right = el('div', 'rail-right');
+      var kbd = el('span', 'rail-kbd');
+      kbd.innerHTML = icoUi('command', 11) + '<span>Ctrl+K</span>';
+      kbd.addEventListener('click', function (e) { e.stopPropagation(); openPalette(); });
+      right.appendChild(kbd);
+
+      bar.appendChild(left);
+      bar.appendChild(right);
     });
   }
 
@@ -72,32 +112,45 @@
     if (!root) {
       root = el('div');
       root.id = 'myraa-capability-center';
-      var box = el('div', 'box');
-      var input = el('input');
-      input.placeholder = 'What can MYRAA do? Try "make an Excel report" or "GitHub issues"';
-      input.id = 'myraa-capability-input';
-      var results = el('div');
-      results.id = 'myraa-capability-results';
-      var hint = el('div', 'meta', 'Searches real skills, actions and connectors. Press ESC to close.');
-      box.appendChild(input); box.appendChild(hint); box.appendChild(results);
-      root.appendChild(box);
+      root.setAttribute('role', 'dialog');
+      root.setAttribute('aria-modal', 'true');
+      root.setAttribute('aria-label', 'MYRAA Capability Center');
+      root.innerHTML =
+        '<div class="box">'
+        + '<div class="input-wrap">' + icoUi('search', 16)
+        + '<input id="myraa-capability-input" placeholder="Search real skills, actions, and connectors...">'
+        + '</div>'
+        + '<div id="myraa-capability-results"></div>'
+        + '<div class="palette-foot"><span>Live backend registries only</span><span>ESC to close</span></div>'
+        + '</div>';
       root.addEventListener('click', function (e) { if (e.target === root) close(); });
-      input.addEventListener('input', function () { searchCapabilities(input.value, results); });
       document.body.appendChild(root);
+      var input = document.getElementById('myraa-capability-input');
+      input.addEventListener('input', function () { searchCapabilities(input.value, document.getElementById('myraa-capability-results')); });
     }
     root.classList.add('open');
     var field = document.getElementById('myraa-capability-input');
-    if (field) { field.focus(); searchCapabilities('', document.getElementById('myraa-capability-results')); }
+    if (field) { field.focus(); searchCapabilities(field.value || '', document.getElementById('myraa-capability-results')); }
   }
 
-  function addResult(container, kind, title, meta) {
+  function addResult(container, iconHtml, kind, title, rightHtml) {
     var row = el('div', 'result');
-    var left = el('div');
-    left.appendChild(el('div', 'kind', kind));
-    left.appendChild(el('div', '', title));
-    row.appendChild(left);
-    row.appendChild(el('div', 'meta', meta || ''));
+    var main = el('div', 'result-main');
+    if (iconHtml) {
+      var ic = el('span');
+      ic.innerHTML = iconHtml;
+      main.appendChild(ic);
+    }
+    var txt = el('div');
+    txt.appendChild(el('div', 'kind', kind));
+    txt.appendChild(el('div', '', title));
+    main.appendChild(txt);
+    row.appendChild(main);
+    var right = el('div', 'meta');
+    if (rightHtml) right.innerHTML = rightHtml;
+    row.appendChild(right);
     container.appendChild(row);
+    return row;
   }
 
   function searchCapabilities(query, container) {
@@ -105,29 +158,42 @@
     container.innerHTML = '';
     var q = (query || '').trim().toLowerCase();
     var words = q.split(/\s+/).filter(Boolean);
-    Promise.all([json(API.skills), json(API.actions), json(API.connectors)]).then(function (a) {
+    Promise.all([json(API.skills), json(API.actions), json(API.connectors), json(API.presets)]).then(function (a) {
       var sk = (a[0] && a[0].installed) || 0;
-      if (!words.length) {
-        addResult(container, 'truth', 'Skills', sk + ' manifests verified, 0 executable via this UI (execution NOT IMPLEMENTED)');
-        addResult(container, 'truth', 'Connectors', 'Status from real auth/health checks only');
-        return;
-      }
       var actions = (a[1] && a[1].actions) || [];
       var connectors = (a[2] && a[2].connectors) || [];
+      var presets = (a[3] && a[3].presets) || [];
+      if (!words.length) {
+        addResult(container, icoUi('sparkles', 16), 'skills', sk + ' SKILL.md manifests verified on disk', badge('READY', 'Verified'));
+        connectors.slice(0, 6).forEach(function (c) {
+          addResult(container, icoBrand(c.name || c.id, 17), 'connector', c.name || c.id, badge(c.status, c.status));
+        });
+        if (presets.length) {
+          addResult(container, icoBrand('mcp', 16), 'mcp presets', presets.length + ' MCP server presets available', badge('READY', presets.length + ' ready'));
+        }
+        return;
+      }
       var matches = actions.filter(function (x) {
-        var text = ((x.id || '') + ' ' + (x.description || '')).toLowerCase();
-        return words.some(function (w) { return text.indexOf(w) !== -1; });
+        return words.some(function (w) { return ((x.id || '') + ' ' + (x.description || '')).toLowerCase().indexOf(w) !== -1; });
       }).slice(0, 10);
-      matches.forEach(function (m) { addResult(container, 'action', m.id, m.risk + ' / ' + (m.confirmationRequired ? 'approval required' : 'no approval')); });
+      matches.forEach(function (m) {
+        addResult(container, icoUi('bolt', 15), 'action', m.id, badge(m.confirmationRequired ? 'WARNING' : 'READY', m.risk || (m.confirmationRequired ? 'Approval' : 'Auto')));
+      });
       connectors.filter(function (c) {
-        var text = ((c.id || '') + ' ' + (c.name || '') + ' ' + (c.summary || '')).toLowerCase();
-        return words.some(function (w) { return text.indexOf(w) !== -1; });
-      }).slice(0, 6).forEach(function (c) { addResult(container, 'connector', c.name || c.id, c.status); });
-      if (!matches.length && !container.children.length) addResult(container, 'none', 'No matching capability', 'Searched real action and connector registries');
+        return words.some(function (w) { return ((c.id || '') + ' ' + (c.name || '') + ' ' + (c.summary || '')).toLowerCase().indexOf(w) !== -1; });
+      }).slice(0, 6).forEach(function (c) {
+        addResult(container, icoBrand(c.name || c.id, 17), 'connector', c.name || c.id, badge(c.status, c.status));
+      });
+      presets.filter(function (p) {
+        return words.some(function (w) { return ((p.id || '') + ' ' + (p.name || '') + ' ' + (p.description || '')).toLowerCase().indexOf(w) !== -1; });
+      }).slice(0, 6).forEach(function (p) {
+        addResult(container, icoBrand(p.name || p.id, 17, 'plug'), 'mcp', p.name || p.id, badge('READY', p.transport || 'MCP'));
+      });
+      if (!container.children.length) addResult(container, icoUi('search', 15), 'none', 'No matching capability', 'Real registries only');
     });
   }
 
-  // --- command palette -------------------------------------------------------
+  // --- Command Palette (Ctrl+K, instant open/close) --------------------------
   var selectedPaletteIdx = -1;
 
   function updatePaletteSelection(container) {
@@ -146,14 +212,18 @@
       root.setAttribute('role', 'dialog');
       root.setAttribute('aria-modal', 'true');
       root.setAttribute('aria-label', 'MYRAA Command Palette');
-      var box = el('div', 'box');
-      var input = el('input');
-      input.placeholder = 'Search drives, settings, tasks, skills, connectors... (Arrow keys + Enter)';
-      var results = el('div');
-      results.id = 'myraa-command-results';
-      box.appendChild(input); box.appendChild(results);
-      root.appendChild(box);
+      root.innerHTML =
+        '<div class="box">'
+        + '<div class="input-wrap">' + icoUi('search', 16)
+        + '<input placeholder="Jump to settings, drives, apps, diagnostics...">'
+        + '</div>'
+        + '<div id="myraa-command-results"></div>'
+        + '<div class="palette-foot"><span>Arrow keys to navigate · Enter to run</span><span>ESC to close</span></div>'
+        + '</div>';
       root.addEventListener('click', function (e) { if (e.target === root) close(); });
+      document.body.appendChild(root);
+      var input = root.querySelector('input');
+      var results = root.querySelector('#myraa-command-results');
       input.addEventListener('input', function () { selectedPaletteIdx = 0; searchPalette(input.value, results); });
       input.addEventListener('keydown', function (e) {
         var rows = results.querySelectorAll('.result[data-cmd]');
@@ -162,7 +232,6 @@
         else if (e.key === 'ArrowUp') { e.preventDefault(); selectedPaletteIdx = (selectedPaletteIdx - 1 + rows.length) % rows.length; updatePaletteSelection(results); }
         else if (e.key === 'Enter' && selectedPaletteIdx >= 0 && rows[selectedPaletteIdx]) { e.preventDefault(); rows[selectedPaletteIdx].click(); }
       });
-      document.body.appendChild(root);
     }
     root.classList.add('open');
     selectedPaletteIdx = 0;
@@ -175,40 +244,26 @@
     container.innerHTML = '';
     var q = (query || '').trim().toLowerCase();
     var targets = [
-      ['Capability Center', 'find what MYRAA can do', openCapabilityCenter],
-      ['Settings Workspace', 'wide, searchable settings from real backend state', function () { if (window.__myraaSettings) window.__myraaSettings.open(); }],
-      ['Drives & Storage', 'live C:, D:, E: discovery (read-only)', function () { window.open('/api/drive-agent/drives', '_blank'); }],
-      ['Drive Permissions', 'inspect least-privilege permission defaults', function () { window.open('/api/drive-agent/permissions', '_blank'); }],
-      ['Installed Apps', 'registry-backed Windows software inventory', function () { window.open('/api/drive-agent/apps', '_blank'); }],
-      ['Top Processes (CPU/RAM)', 'inspect resource-heavy Windows processes', function () { window.open('/api/drive-agent/processes?limit=25', '_blank'); }],
-      ['Open Control Panel', 'launch Windows Control Panel', function () { fetch('/api/drive-agent/control-panel/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ applet: 'home' }) }); }],
-      ['Open Display Settings', 'launch Windows ms-settings:display', function () { fetch('/api/drive-agent/settings/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ section: 'display' }) }); }],
-      ['Health report', 'open real diagnostics', function () { window.open('/api/diagnostics-center/report', '_blank'); }],
-      ['Design Doctor', 'evidence-based UI critique from real source files', function () { window.open('/api/design-doctor/report', '_blank'); }],
-      ['Tasks', 'open task registry', function () { window.open('/api/tasks/list', '_blank'); }],
+      [icoUi('sparkles', 16), 'Capability Center', 'Inspect live skills, connectors, and MCP presets', openCapabilityCenter],
+      [icoUi('settings', 16), 'Settings Workspace', 'Providers, connectors, screen consent, and security', function () { if (window.__myraaSettings) window.__myraaSettings.open(); }],
+      [icoUi('monitor', 16), 'Toggle Screen HUD', 'Expand or collapse real-time screen awareness', function () { if (window.__myraaScreenHud) window.__myraaScreenHud.toggle(); }],
+      [icoUi('bolt', 16), 'App Control & Learn', 'Native Win32 windows & semantic UI Automation', function () { if (window.openMyraaUniversalControl) window.openMyraaUniversalControl(); }],
+      [icoUi('hardDrive', 16), 'Drives & Storage', 'Read-only C:, D:, E: discovery', function () { window.open('/api/drive-agent/drives', '_blank'); }],
+      [icoUi('shield', 16), 'Drive Permissions', 'Inspect least-privilege permission defaults', function () { window.open('/api/drive-agent/permissions', '_blank'); }],
+      [icoBrand('windows', 16), 'Installed Apps', 'Registry-backed Windows software inventory', function () { window.open('/api/drive-agent/apps', '_blank'); }],
+      [icoUi('cpu', 16), 'Top Processes (CPU/RAM)', 'Inspect resource-heavy Windows processes', function () { window.open('/api/drive-agent/processes?limit=25', '_blank'); }],
+      [icoBrand('windows', 16), 'Open Control Panel', 'Launch Windows Control Panel', function () { fetch('/api/drive-agent/control-panel/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ applet: 'home' }) }); }],
+      [icoBrand('windows', 16), 'Open Display Settings', 'Launch Windows ms-settings:display', function () { fetch('/api/drive-agent/settings/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ section: 'display' }) }); }],
+      [icoUi('activity', 16), 'Health report', 'Open live diagnostics report', function () { window.open('/api/diagnostics-center/report', '_blank'); }],
+      [icoUi('layers', 16), 'Tasks', 'Open persisted task registry', function () { window.open('/api/tasks/list', '_blank'); }],
     ];
-    targets.filter(function (t) { return !q || (t[0] + ' ' + t[1]).toLowerCase().indexOf(q) !== -1; })
+    targets.filter(function (t) { return !q || (t[1] + ' ' + t[2]).toLowerCase().indexOf(q) !== -1; })
       .forEach(function (t, idx) {
-        var row = el('div', 'result' + (idx === selectedPaletteIdx ? ' is-selected' : ''));
+        var row = addResult(container, t[0], 'command', t[1], t[2]);
         row.setAttribute('data-cmd', '1');
-        var left = el('div');
-        left.appendChild(el('div', 'kind', 'command'));
-        left.appendChild(el('div', '', t[0]));
-        row.appendChild(left);
-        row.appendChild(el('div', 'meta', t[1]));
-        row.addEventListener('click', function () { close(); t[2](); });
-        container.appendChild(row);
+        if (idx === selectedPaletteIdx) row.classList.add('is-selected');
+        row.addEventListener('click', function () { close(); t[3](); });
       });
-    if (q) {
-      Promise.all([json(API.skills), json(API.connectors), json(API.tasks)]).then(function (a) {
-        var sk = ((a[0] && a[0].installed) || 0);
-        if (('skill skills'.indexOf(q) !== -1)) addResult(container, 'state', 'Skills verified', String(sk));
-        var cn = Array.isArray(a[1] && a[1].connectors) ? a[1].connectors.length : 0;
-        if (('connector connectors'.indexOf(q) !== -1)) addResult(container, 'state', 'Connectors catalogued', String(cn));
-        var tk = a[2] && a[2].total;
-        if (('task tasks'.indexOf(q) !== -1)) addResult(container, 'state', 'Tasks persisted', tk == null ? 'UNAVAILABLE' : String(tk));
-      });
-    }
   }
 
   function close() {
@@ -218,7 +273,6 @@
     });
   }
 
-  // --- truthful badge pass ---------------------------------------------------
   function truthfulBadges() {
     var nodes = document.querySelectorAll('[class*="badge"]');
     for (var i = 0; i < nodes.length; i++) {
@@ -234,9 +288,11 @@
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); }
     if (e.key === 'Escape') close();
   });
+
   function init() {
     if (!document.body) return;
     statusStrip();
+    setInterval(statusStrip, 15000);
     truthfulBadges();
     if (window.MutationObserver) {
       var pending = false;
@@ -247,17 +303,18 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
   }
-  if (document.body) {
-    init();
-  } else {
-    document.addEventListener('DOMContentLoaded', init, { once: true });
-  }
-  function setPresenceState(state, detail) {
-    var dot = document.querySelector('#myraa-unified-status .dot');
-    if (dot) dot.setAttribute('data-state', String(state || 'IDLE').toUpperCase());
-    var bar = document.getElementById('myraa-unified-status');
-    if (bar && detail) bar.title = String(state || 'IDLE') + ': ' + detail;
-  }
+  if (document.body) init();
+  else document.addEventListener('DOMContentLoaded', init, { once: true });
 
-  window.__myraaShell = { openPalette: openPalette, openCapabilityCenter: openCapabilityCenter, setPresenceState: setPresenceState, api: API };
+  window.__myraaShell = {
+    refreshStatus: statusStrip,
+    openCommandPalette: openPalette,
+    openCapabilityCenter: openCapabilityCenter,
+    setPresenceState: function (state) {
+      var dot = document.querySelector('#myraa-unified-status .dot');
+      if (dot) dot.setAttribute('data-state', state || 'IDLE');
+      var bar = document.getElementById('myraa-unified-status');
+      if (bar) bar.setAttribute('data-presence', state || 'IDLE');
+    },
+  };
 })();

@@ -5106,7 +5106,7 @@
         <div class="myraa-sidebar-logo-text">
           <span style="font-weight: 700; font-size: 13px; color: #f1f5f9; letter-spacing: 0.05em; font-family: 'Rajdhani', sans-serif;">MYRAA AI OS</span>
           <div style="display:flex;align-items:center;gap:6px;">
-            <span id="sidebar-version-badge" style="font-size: 9px; color: #00e5ff; font-family: monospace; letter-spacing: 0.08em;">v9.5.0</span>
+            <span id="sidebar-version-badge" style="font-size: 9px; color: #38cfff; font-family: monospace; letter-spacing: 0.08em;">...</span>
             <button id="sidebar-sound-toggle-btn" title="Toggle audio feedback" style="background:transparent;border:none;color:#64748b;cursor:pointer;padding:0 2px;display:flex;align-items:center;line-height:1;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
           </div>
         </div>
