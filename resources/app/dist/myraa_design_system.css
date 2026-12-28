@@ -657,6 +657,120 @@ div.absolute.bottom-3.right-3.z-40 > div:last-child {
   #myraa-settings-workspace nav { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .myraa-skeleton, #myraa-unified-status .dot { animation: none !important; }
+  .myraa-skeleton, #myraa-unified-status .dot, #myraa-voice-eq .mv-col { animation: none !important; }
   *, *::before, *::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* =========================================================================
+ * MYRAA Widgets v2: watchOS Circular Complications, Agentic Toasts,
+ * and Multicolor Pixel Voice Equalizer Bars (inspired by user video refs)
+ * ========================================================================= */
+.myraa-comp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 6px 2px 8px;
+  border-bottom: 1px solid #2a2a2a;
+  margin-bottom: 4px;
+}
+.myraa-comp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 2px;
+  border-radius: 10px;
+  background: #141414;
+  border: 1px solid #262626;
+  transition: border-color 140ms var(--ease-out), transform 140ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .myraa-comp:hover { border-color: #3f3f3f; transform: translateY(-1px); }
+}
+
+/* Agentic Toast Stack (bottom-right above 30px rail, clear of camera hints) */
+#myraa-agent-toasts {
+  position: fixed;
+  right: 20px;
+  bottom: 106px;
+  z-index: 88;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+  pointer-events: none;
+  max-width: min(340px, calc(100vw - 96px));
+}
+.myraa-agent-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 14px;
+  border-radius: 14px;
+  background: rgba(20, 20, 20, 0.96);
+  border: 1px solid #2a2a2a;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.32), 0 12px 28px rgba(0,0,0,0.46);
+  backdrop-filter: blur(16px);
+  font-family: var(--myraa-font-sans);
+  color: #ffffff;
+  transform: translateY(0) scale(1);
+  opacity: 1;
+  transition: transform 180ms var(--ease-out), opacity 180ms var(--ease-out);
+}
+.myraa-agent-toast.is-leaving { opacity: 0; transform: translateY(8px) scale(0.96); }
+.myraa-agent-toast .mat-viz { flex: none; display: flex; align-items: center; }
+.myraa-agent-toast .mat-body { flex: 1; min-width: 0; }
+.myraa-agent-toast .mat-title { font-size: 12.5px; font-weight: 600; color: #ffffff; line-height: 1.25; }
+.myraa-agent-toast .mat-detail { font-size: 11px; color: #bbbbbb; line-height: 1.3; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.myraa-agent-toast .mat-close {
+  flex: none; border: 0; background: transparent; color: #8a8a8a;
+  font-size: 16px; line-height: 1; padding: 2px 4px; cursor: pointer;
+}
+.myraa-agent-toast .mat-close:hover { color: #ffffff; }
+.mt-cell { opacity: 0; animation: mtFill 260ms var(--ease-out) forwards; }
+@keyframes mtFill { from { opacity: 0; } to { opacity: 1; } }
+
+/* Multicolor Pixel Voice Equalizer Bars (sits cleanly above chat composer) */
+#myraa-voice-eq {
+  position: fixed;
+  left: calc(50% + 32px);
+  bottom: 174px;
+  transform: translateX(-50%);
+  z-index: 36;
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 22px;
+  padding: 4px 8px;
+  border-radius: 9999px;
+  background: rgba(16, 16, 18, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  pointer-events: none;
+  opacity: 0.72;
+  transition: opacity 180ms var(--ease-out);
+}
+#myraa-voice-eq[data-state="LISTENING"],
+#myraa-voice-eq[data-state="SPEAKING"],
+#myraa-voice-eq[data-state="THINKING"],
+#myraa-voice-eq[data-state="WORKING"] { opacity: 1; }
+#myraa-voice-eq .mv-col {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+}
+#myraa-voice-eq .mv-col span {
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 1px;
+  background: #9ca3af;
+  opacity: 0.25;
+  transition: background-color 220ms var(--ease-out), opacity 160ms var(--ease-out);
+}
+#myraa-voice-eq .mv-col span:first-child { opacity: 0.85; }
+#myraa-voice-eq[data-state="IDLE"] .mv-col { animation: eqIdle 2.6s ease-in-out infinite; animation-delay: var(--eq-delay); }
+#myraa-voice-eq[data-state="LISTENING"] .mv-col span,
+#myraa-voice-eq[data-state="SPEAKING"] .mv-col span { animation: eqPulse 0.9s ease-in-out infinite; animation-delay: var(--eq-delay); }
+#myraa-voice-eq[data-state="THINKING"] .mv-col span,
+#myraa-voice-eq[data-state="WORKING"] .mv-col span { animation: eqPulse 1.3s ease-in-out infinite; animation-delay: var(--eq-delay); }
+@keyframes eqIdle { 0%,100% { transform: scaleY(0.85); } 50% { transform: scaleY(1.05); } }
+@keyframes eqPulse { 0%,100% { opacity: 0.25; } 50% { opacity: 1; } }

@@ -69,7 +69,16 @@
           body: JSON.stringify({ enabled: !lastConsent })
         });
         if (!resp.ok) btnEl.title = 'Toggle failed (HTTP ' + resp.status + ')';
-        else btnEl.title = 'Toggle Screen Awareness consent';
+        else {
+          btnEl.title = 'Toggle Screen Awareness consent';
+          if (window.myraaAgentToast) {
+            window.myraaAgentToast({
+              kind: !lastConsent ? 'deploy' : 'context',
+              title: !lastConsent ? 'Screen awareness active' : 'Screen awareness paused',
+              detail: !lastConsent ? 'Observing active window on demand' : 'Capture disabled until re-enabled'
+            });
+          }
+        }
       } catch (err) {
         btnEl.title = 'Toggle failed: ' + (err && err.message ? err.message : 'network error');
       } finally {
@@ -142,11 +151,10 @@
       : (lastConsent ? 'ACTIVE' : 'PAUSED');
 
     var html = '';
-    html += row('monitor', 'Awareness', screenVal);
+    if (window.MyraaWidgets && typeof window.MyraaWidgets.renderComplicationsGrid === 'function') {
+      html += window.MyraaWidgets.renderComplicationsGrid(d);
+    }
     html += row('layers', 'Active window', esc(fgLabel));
-    html += row('activity', 'Tasks', esc(tasks.total == null ? 0 : tasks.total));
-    html += row('shield', 'Approvals', waiting > 0 ? '<span style="color:var(--myraa-warning)">' + esc(waiting) + ' waiting</span>' : '0');
-    html += row('sparkles', 'Skills', skillsVal == null ? 'UNAVAILABLE' : esc(skillsVal + ' verified'));
     html += row('cpu', 'Health', esc(healthVal || 'OK (live)'));
 
     var events = dedupEvents(Array.isArray(a.events) ? a.events : []);
