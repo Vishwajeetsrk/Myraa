@@ -1,33 +1,37 @@
 /* =========================================================================
- * MYRAA Design System (v9.8.2 Quiet Polish Pass)
- * Applied from canvas-design + impeccable (quieter/polish/craft-floor)
- * + emil-design-eng. Zero emojis, zero avatar/3D alterations, zero overlap.
+ * MYRAA Design System (Refined Graphite Studio Edition)
+ * Neutral warm-dark obsidian palette inspired by Linear / Raycast / Arc:
+ * lets Evelyn's blonde hair, ivory shirt, gold tie & crimson cape lead
+ * instead of clashing with neon-cyan cyberpunk chrome.
+ * Zero emojis, zero avatar/3D alterations, zero overlaps, full contrast.
  * ========================================================================= */
 
 :root {
-  --myraa-bg: #070b14;
-  --myraa-surface: rgba(11, 16, 28, 0.84);
-  --myraa-surface-2: rgba(16, 23, 38, 0.94);
-  --myraa-surface-hover: rgba(255, 255, 255, 0.055);
-  --myraa-border: rgba(255, 255, 255, 0.09);
-  --myraa-border-strong: rgba(56, 207, 255, 0.34);
-  --myraa-text: #f1f5f9;
-  --myraa-muted: #94a3b8;
-  --myraa-dim: #64748b;
-  --myraa-accent: #38cfff;
-  --myraa-accent-soft: rgba(56, 207, 255, 0.12);
-  --myraa-accent-2: #a855f7;
+  --myraa-bg: #0c0d11;
+  --myraa-surface: rgba(16, 17, 22, 0.80);
+  --myraa-surface-2: rgba(22, 24, 30, 0.96);
+  --myraa-surface-pill: rgba(20, 22, 29, 0.74);
+  --myraa-surface-hover: rgba(255, 255, 255, 0.08);
+  --myraa-border: rgba(255, 255, 255, 0.10);
+  --myraa-border-hover: rgba(255, 255, 255, 0.20);
+  --myraa-border-strong: rgba(125, 211, 252, 0.42);
+  --myraa-text: #f4f4f5;
+  --myraa-muted: #c2c6d1;
+  --myraa-dim: #8a909e;
+  --myraa-accent: #7dd3fc;
+  --myraa-accent-soft: rgba(125, 211, 252, 0.12);
+  --myraa-accent-2: #a1a1aa;
   --myraa-success: #34d399;
-  --myraa-success-soft: rgba(52, 211, 153, 0.12);
+  --myraa-success-soft: rgba(52, 211, 153, 0.13);
   --myraa-warning: #fbbf24;
-  --myraa-warning-soft: rgba(251, 191, 36, 0.12);
+  --myraa-warning-soft: rgba(251, 191, 36, 0.13);
   --myraa-danger: #f87171;
-  --myraa-danger-soft: rgba(248, 113, 113, 0.12);
-  --myraa-info: #38cfff;
-  --myraa-active: #00e5ff;
-  --myraa-disabled: rgba(148, 163, 184, 0.42);
+  --myraa-danger-soft: rgba(248, 113, 113, 0.13);
+  --myraa-info: #7dd3fc;
+  --myraa-active: #7dd3fc;
+  --myraa-disabled: rgba(194, 198, 209, 0.42);
 
-  --myraa-font-sans: 'Outfit', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --myraa-font-sans: 'Inter', 'Outfit', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --myraa-font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
   --myraa-text-xs: 11px;
   --myraa-text-sm: 12.5px;
@@ -49,12 +53,11 @@
   --myraa-radius: 12px;
   --myraa-gap: 12px;
 
-  --myraa-shadow-subtle: 0 2px 8px rgba(0, 0, 0, 0.28);
-  --myraa-shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.46);
-  --myraa-shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.65);
+  --myraa-shadow-subtle: 0 2px 10px rgba(0, 0, 0, 0.30);
+  --myraa-shadow-elevated: 0 14px 36px rgba(0, 0, 0, 0.48);
+  --myraa-shadow-modal: 0 28px 72px rgba(0, 0, 0, 0.68);
   --myraa-shadow: var(--myraa-shadow-elevated);
 
-  /* Emil Kowalski motion tokens */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
@@ -64,71 +67,242 @@
   --myraa-dur-slow: 360ms;
   --myraa-ease-out: var(--ease-out);
 
-  --myraa-rail-h: 28px;
+  --myraa-rail-h: 30px;
   --myraa-sidebar-w: 64px;
+  --myraa-header-h: 58px;
 }
 
-/* Browser surfaces: themed selection, caret & scrollbars */
-::selection { background: rgba(56, 207, 255, 0.24); color: #f8fafc; }
-* { scrollbar-width: thin; scrollbar-color: rgba(148, 163, 184, 0.25) transparent; }
+/* Browser surfaces */
+::selection { background: rgba(125, 211, 252, 0.24); color: #ffffff; }
+* { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.18) transparent; }
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.22); border-radius: 999px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.38); }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.30); }
 
-/* Keep native top header single-line, quiet, and unobstructed. */
-header {
-  min-height: 56px !important;
-  flex-wrap: nowrap !important;
-  padding: 10px 18px 10px 76px !important;
+/* =========================================================================
+ * Left Sidebar: Calm Matte Graphite (kills loud neon cyan glow & M square)
+ * ========================================================================= */
+html body #myraa-aceternity-sidebar {
+  background: rgba(11, 12, 16, 0.90) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(18px) !important;
 }
-header .flex.items-center.gap-5 {
+html body #myraa-aceternity-sidebar .myraa-sidebar-logo-badge {
+  background: rgba(255, 255, 255, 0.09) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: none !important;
+  color: #f4f4f5 !important;
+  border-radius: 9px !important;
+  font-weight: 600 !important;
+}
+html body #myraa-aceternity-sidebar .myraa-sidebar-liquid-pill {
+  background: rgba(255, 255, 255, 0.09) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: none !important;
+}
+html body #myraa-aceternity-sidebar .myraa-sidebar-liquid-pill::before {
+  background: #f4f4f5 !important;
+  box-shadow: none !important;
+  width: 2.5px !important;
+  opacity: 0.85 !important;
+}
+html body #myraa-aceternity-sidebar .myraa-sidebar-link {
+  color: #9ca3af !important;
+  transition: color var(--myraa-dur-fast) var(--ease-out),
+              background-color var(--myraa-dur-fast) var(--ease-out) !important;
+}
+html body #myraa-aceternity-sidebar .myraa-sidebar-link svg {
+  stroke-width: 1.65 !important;
+}
+html body #myraa-aceternity-sidebar .myraa-sidebar-link.is-active {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.09) !important;
+}
+html body #myraa-aceternity-sidebar .myraa-sidebar-link.is-active svg {
+  color: #ffffff !important;
+  filter: none !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  html body #myraa-aceternity-sidebar .myraa-sidebar-link:hover {
+    color: #f4f4f5 !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+  }
+}
+html body #myraa-aceternity-sidebar .myraa-sidebar-avatar {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: none !important;
+  color: #e4e4e7 !important;
+}
+
+/* =========================================================================
+ * Top Header: High Contrast, Single Row, Zero Overlap
+ * Fixes React's opacity-25 class on TOPICS/RECALLS/SHARE SCREEN/SETTINGS!
+ * ========================================================================= */
+header {
+  min-height: var(--myraa-header-h) !important;
+  height: var(--myraa-header-h) !important;
+  flex-wrap: nowrap !important;
+  padding: 0 20px 0 80px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  background: linear-gradient(180deg, rgba(11, 12, 16, 0.55) 0%, rgba(11, 12, 16, 0) 100%) !important;
+}
+header .flex.items-center.gap-5,
+header > div:last-child {
+  display: flex !important;
+  align-items: center !important;
   flex-wrap: nowrap !important;
   gap: 6px !important;
 }
+header button,
 header .flex.items-center.gap-5 button,
 .myraa-nav-utility-btn {
+  opacity: 0.92 !important;
   min-width: auto !important;
   max-width: none !important;
   height: 32px !important;
   padding: 0 11px !important;
   border-radius: var(--myraa-radius-sm) !important;
-  background: rgba(15, 23, 42, 0.56) !important;
+  background: var(--myraa-surface-pill) !important;
   border: 1px solid var(--myraa-border) !important;
   box-shadow: none !important;
   color: var(--myraa-muted) !important;
   font-family: var(--myraa-font-sans) !important;
   font-size: 11.5px !important;
   font-weight: 500 !important;
-  letter-spacing: 0.02em !important;
-  text-transform: none !important;
-  transition: color var(--myraa-dur-fast) var(--ease-out),
+  letter-spacing: 0.015em !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  white-space: nowrap !important;
+  transition: opacity var(--myraa-dur-fast) var(--ease-out),
+              color var(--myraa-dur-fast) var(--ease-out),
               background-color var(--myraa-dur-fast) var(--ease-out),
               border-color var(--myraa-dur-fast) var(--ease-out) !important;
 }
+header button svg,
+.myraa-nav-utility-btn svg {
+  opacity: 0.85 !important;
+  color: currentColor !important;
+}
 @media (hover: hover) and (pointer: fine) {
+  header button:hover,
   header .flex.items-center.gap-5 button:hover,
   .myraa-nav-utility-btn:hover {
-    color: var(--myraa-text) !important;
+    opacity: 1 !important;
+    color: #ffffff !important;
     background: var(--myraa-surface-hover) !important;
-    border-color: rgba(255, 255, 255, 0.18) !important;
+    border-color: var(--myraa-border-hover) !important;
     box-shadow: none !important;
     transform: none !important;
   }
 }
 
-/* Lift chat footer + centered mic button cleanly above the 28px bottom status rail */
+/* =========================================================================
+ * Universal Control & Learning Header Pills (positioned dynamically in JS)
+ * Safe fallback left: 204px clears MYRAA wordmark completely.
+ * ========================================================================= */
+#myraa-uctrl-top-bar {
+  position: fixed !important;
+  top: 13px !important;
+  left: 204px;
+  transform: none !important;
+  right: auto !important;
+  z-index: 60 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  pointer-events: auto !important;
+}
+#myraa-passive-global-pill,
+#myraa-uctrl-top-btn {
+  height: 32px !important;
+  padding: 0 11px !important;
+  border-radius: var(--myraa-radius-sm) !important;
+  background: var(--myraa-surface-pill) !important;
+  border: 1px solid var(--myraa-border) !important;
+  color: var(--myraa-muted) !important;
+  font-family: var(--myraa-font-sans) !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  backdrop-filter: blur(14px) !important;
+  box-shadow: none !important;
+  white-space: nowrap !important;
+  transition: color var(--myraa-dur-fast) var(--ease-out),
+              background-color var(--myraa-dur-fast) var(--ease-out),
+              border-color var(--myraa-dur-fast) var(--ease-out) !important;
+}
+#myraa-uctrl-top-btn { color: var(--myraa-text) !important; }
+@media (hover: hover) and (pointer: fine) {
+  #myraa-passive-global-pill:hover,
+  #myraa-uctrl-top-btn:hover {
+    color: #ffffff !important;
+    background: var(--myraa-surface-hover) !important;
+    border-color: var(--myraa-border-hover) !important;
+  }
+}
+
+/* =========================================================================
+ * Chat Composer & Power/Mic Button (Raycast-clean, neutral graphite)
+ * ========================================================================= */
 footer {
-  padding-bottom: 44px !important;
+  padding: 0 16px 46px 80px !important;
+}
+footer form {
+  max-width: 580px !important;
+  background: rgba(18, 19, 24, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.42) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  transition: border-color var(--myraa-dur-fast) var(--ease-out),
+              background-color var(--myraa-dur-fast) var(--ease-out) !important;
+}
+footer form:focus-within {
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  background: rgba(22, 24, 31, 0.88) !important;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.52) !important;
+}
+footer form input::placeholder,
+footer form textarea::placeholder {
+  color: rgba(212, 212, 216, 0.58) !important;
 }
 
-/* Lift bottom-right 3D camera hints (VIEW FREE / EYES AUTO / WASD rotate) above the rail */
+/* Bottom-right 3D Camera Controls: lifted above rail, toned down cohesively */
 div.absolute.bottom-3.right-3.z-40 {
-  bottom: 40px !important;
+  bottom: 42px !important;
   right: 16px !important;
+  gap: 5px !important;
+  opacity: 0.78;
+  transition: opacity var(--myraa-dur-fast) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  div.absolute.bottom-3.right-3.z-40:hover { opacity: 1; }
+}
+div.absolute.bottom-3.right-3.z-40 button {
+  background: rgba(18, 19, 24, 0.72) !important;
+  border-color: rgba(255, 255, 255, 0.11) !important;
+  color: #c2c6d1 !important;
+  font-family: var(--myraa-font-sans) !important;
+  font-size: 10px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.04em !important;
+  border-radius: 6px !important;
+}
+div.absolute.bottom-3.right-3.z-40 > div:last-child {
+  background: rgba(18, 19, 24, 0.58) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #9ca3af !important;
+  font-family: var(--myraa-font-sans) !important;
+  font-size: 10px !important;
+  letter-spacing: 0.02em !important;
 }
 
-/* Quiet surface look scoped ONLY to real overlay panels (never buttons/badges!). */
+/* Quiet surface look scoped ONLY to overlay panels */
 .myraa-panel,
 [class*="hud-panel"] {
   background: var(--myraa-surface) !important;
@@ -151,74 +325,22 @@ div.absolute.bottom-3.right-3.z-40 {
   gap: 10px !important;
 }
 
-/* Scoped workspace width (NO broad [class*="settings"] selector that stretched header buttons!). */
 .myraa-workspace-panel,
 #myraa-settings-workspace .myraa-set-box {
   min-width: min(760px, 92vw);
-  max-width: min(1100px, 96vw);
+  max-width: min(1040px, 96vw);
 }
 
-/* =========================================================================
- * Quiet Top-Header Universal Control & Learning Pills
- * Lives in the empty header zone between MYRAA wordmark and right nav.
- * Never sits on top of the 3D avatar's head or face.
- * ========================================================================= */
-#myraa-uctrl-top-bar {
-  position: fixed !important;
-  top: 12px !important;
-  left: 168px !important;
-  transform: none !important;
-  right: auto !important;
-  z-index: 60 !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 6px !important;
-  pointer-events: auto !important;
-  max-width: calc(100vw - 560px);
-}
-#myraa-passive-global-pill,
-#myraa-uctrl-top-btn {
-  height: 32px !important;
-  padding: 0 11px !important;
-  border-radius: var(--myraa-radius-sm) !important;
-  background: rgba(15, 23, 42, 0.56) !important;
-  border: 1px solid var(--myraa-border) !important;
-  color: var(--myraa-muted) !important;
-  font-family: var(--myraa-font-sans) !important;
-  font-size: 11.5px !important;
-  font-weight: 500 !important;
-  backdrop-filter: blur(14px) !important;
-  box-shadow: none !important;
-  white-space: nowrap !important;
-  transition: color var(--myraa-dur-fast) var(--ease-out),
-              background-color var(--myraa-dur-fast) var(--ease-out),
-              border-color var(--myraa-dur-fast) var(--ease-out) !important;
-}
-#myraa-uctrl-top-btn {
-  color: var(--myraa-text) !important;
-}
-@media (hover: hover) and (pointer: fine) {
-  #myraa-passive-global-pill:hover,
-  #myraa-uctrl-top-btn:hover {
-    color: var(--myraa-text) !important;
-    background: var(--myraa-surface-hover) !important;
-    border-color: rgba(255, 255, 255, 0.18) !important;
-  }
-}
-
-/* =========================================================================
- * Semantic Status Pill (color + readable text, tabular numerals)
- * ========================================================================= */
+/* Semantic Status Pills */
 .myraa-status-pill {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   height: 20px;
-  padding: 0 7px;
+  padding: 0 8px;
   border-radius: var(--myraa-radius-pill);
   font: 500 10.5px/1 var(--myraa-font-sans);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.01em;
   white-space: nowrap;
   border: 1px solid transparent;
 }
@@ -229,30 +351,12 @@ div.absolute.bottom-3.right-3.z-40 {
   flex: none;
   background: currentColor;
 }
-.myraa-status-pill.is-ok {
-  color: var(--myraa-success);
-  background: var(--myraa-success-soft);
-  border-color: rgba(52, 211, 153, 0.24);
-}
-.myraa-status-pill.is-warn {
-  color: var(--myraa-warning);
-  background: var(--myraa-warning-soft);
-  border-color: rgba(251, 191, 36, 0.24);
-}
-.myraa-status-pill.is-err {
-  color: var(--myraa-danger);
-  background: var(--myraa-danger-soft);
-  border-color: rgba(248, 113, 113, 0.24);
-}
-.myraa-status-pill.is-muted {
-  color: var(--myraa-muted);
-  background: rgba(148, 163, 184, 0.1);
-  border-color: rgba(148, 163, 184, 0.18);
-}
+.myraa-status-pill.is-ok { color: var(--myraa-success); background: var(--myraa-success-soft); border-color: rgba(52, 211, 153, 0.24); }
+.myraa-status-pill.is-warn { color: var(--myraa-warning); background: var(--myraa-warning-soft); border-color: rgba(251, 191, 36, 0.24); }
+.myraa-status-pill.is-err { color: var(--myraa-danger); background: var(--myraa-danger-soft); border-color: rgba(248, 113, 113, 0.24); }
+.myraa-status-pill.is-muted { color: var(--myraa-muted); background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.12); }
 
-/* =========================================================================
- * Slim Bottom Status Rail (28px, zero overlap with mic button or WASD hints)
- * ========================================================================= */
+/* Slim Bottom Status Rail (30px, unified with sidebar matte obsidian) */
 #myraa-unified-status {
   position: fixed;
   left: var(--myraa-sidebar-w);
@@ -264,69 +368,40 @@ div.absolute.bottom-3.right-3.z-40 {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 0 14px;
-  background: rgba(7, 11, 20, 0.88);
+  padding: 0 16px;
+  background: rgba(11, 12, 16, 0.92);
   border-top: 1px solid rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(16px);
-  color: var(--myraa-muted);
-  font: 500 11px/1 var(--myraa-font-sans);
+  backdrop-filter: blur(18px);
+  color: var(--myraa-dim);
+  font: 500 11.5px/1 var(--myraa-font-sans);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
   user-select: none;
   overflow: hidden;
   white-space: nowrap;
-  transition: background-color var(--myraa-dur-fast) var(--ease-out),
-              color var(--myraa-dur-fast) var(--ease-out);
+  transition: background-color var(--myraa-dur-fast) var(--ease-out), color var(--myraa-dur-fast) var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
-  #myraa-unified-status:hover {
-    background: rgba(11, 17, 30, 0.94);
-    color: var(--myraa-text);
-  }
+  #myraa-unified-status:hover { background: rgba(18, 20, 26, 0.96); color: var(--myraa-text); }
 }
 #myraa-unified-status .rail-left,
-#myraa-unified-status .rail-right {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-#myraa-unified-status .rail-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--myraa-muted);
-}
-#myraa-unified-status .rail-item strong {
-  color: var(--myraa-text);
-  font-weight: 500;
-}
+#myraa-unified-status .rail-right { display: inline-flex; align-items: center; gap: 11px; min-width: 0; }
+#myraa-unified-status .rail-item { display: inline-flex; align-items: center; gap: 5px; color: var(--myraa-dim); }
+#myraa-unified-status .rail-item strong { color: var(--myraa-text); font-weight: 500; }
 #myraa-unified-status .rail-kbd {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 6px;
+  padding: 3px 7px;
   border-radius: 5px;
   border: 1px solid var(--myraa-border);
-  background: rgba(255, 255, 255, 0.04);
-  font: 500 10px/1 var(--myraa-font-mono);
+  background: rgba(255, 255, 255, 0.05);
+  font: 500 10.5px/1 var(--myraa-font-mono);
   color: var(--myraa-muted);
 }
-#myraa-unified-status .dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--myraa-success);
-  flex: none;
-}
-#myraa-unified-status .sep {
-  width: 1px;
-  height: 11px;
-  background: rgba(255, 255, 255, 0.1);
-  flex: none;
-}
+#myraa-unified-status .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--myraa-success); flex: none; }
+#myraa-unified-status .sep { width: 1px; height: 11px; background: rgba(255, 255, 255, 0.10); flex: none; }
 
-/* Presence state colors on the rail dot */
 #myraa-unified-status .dot[data-state="IDLE"],
 #myraa-unified-status .dot[data-state="COMPLETED"] { background: var(--myraa-success); }
 #myraa-unified-status .dot[data-state="LISTENING"],
@@ -342,40 +417,31 @@ div.absolute.bottom-3.right-3.z-40 {
 #myraa-unified-status .dot[data-state="PAUSED"],
 #myraa-unified-status .dot[data-state="CANCELLED"] { background: var(--myraa-dim); }
 
-/* =========================================================================
- * Collapsible Quiet Screen Awareness HUD (sits below header, zero overlap)
- * ========================================================================= */
+/* Collapsible Quiet Screen Awareness HUD */
 #myraa-screen-hud {
   position: fixed;
-  top: 64px;
-  right: 16px;
+  top: 66px;
+  right: 20px;
   z-index: 58;
-  width: 268px;
+  width: 272px;
   max-height: 54vh;
   overflow: auto;
   background: var(--myraa-surface);
   border: 1px solid var(--myraa-border);
   border-radius: var(--myraa-radius-md);
   box-shadow: var(--myraa-shadow-subtle);
-  backdrop-filter: blur(16px);
+  backdrop-filter: blur(18px);
   color: var(--myraa-text);
   font: 11.5px/1.4 var(--myraa-font-sans);
   font-variant-numeric: tabular-nums;
   padding: 6px;
-  transition: width var(--myraa-dur-fast) var(--ease-out),
-              border-color var(--myraa-dur-fast) var(--ease-out);
 }
 #myraa-screen-hud.is-collapsed {
   width: auto;
-  padding: 4px 6px;
+  padding: 4px 8px;
   border-radius: var(--myraa-radius-pill);
 }
-#myraa-screen-hud .myraa-hud-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
+#myraa-screen-hud .myraa-hud-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 #myraa-screen-hud #myraa-hud-toggle {
   flex: 1;
   display: inline-flex;
@@ -384,90 +450,38 @@ div.absolute.bottom-3.right-3.z-40 {
   background: transparent;
   border: 0;
   color: var(--myraa-text);
-  font: 600 11px/1.2 var(--myraa-font-sans);
-  letter-spacing: 0.01em;
+  font: 500 11.5px/1.2 var(--myraa-font-sans);
   cursor: pointer;
-  padding: 4px 4px;
+  padding: 3px 2px;
   white-space: nowrap;
 }
-#myraa-screen-hud .myraa-hud-chip-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  flex: none;
-  background: var(--myraa-dim);
-}
+#myraa-screen-hud .myraa-hud-chip-dot { width: 6px; height: 6px; border-radius: 50%; flex: none; background: var(--myraa-dim); }
 #myraa-screen-hud .myraa-hud-chip-dot.is-ok { background: var(--myraa-success); }
 #myraa-screen-hud .myraa-hud-chip-dot.is-warn { background: var(--myraa-warning); }
-#myraa-screen-hud .myraa-hud-meta-pill {
-  font: 500 10.5px/1 var(--myraa-font-sans);
-  color: var(--myraa-muted);
-}
+#myraa-screen-hud .myraa-hud-meta-pill { font: 500 11px/1 var(--myraa-font-sans); color: var(--myraa-dim); }
 #myraa-screen-hud #myraa-hud-consent-btn {
   height: 22px;
-  padding: 0 8px;
+  padding: 0 9px;
   border-radius: 6px;
   border: 1px solid var(--myraa-border);
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.05);
   color: var(--myraa-text);
   font: 500 10.5px/1 var(--myraa-font-sans);
   cursor: pointer;
-  transition: background-color var(--myraa-dur-fast) var(--ease-out),
-              border-color var(--myraa-dur-fast) var(--ease-out);
 }
 #myraa-screen-hud #myraa-hud-consent-btn.is-active {
   border-color: rgba(52, 211, 153, 0.35);
   background: var(--myraa-success-soft);
   color: var(--myraa-success);
 }
-#myraa-screen-hud #myraa-hud-body {
-  margin-top: 6px;
-  padding-top: 2px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-}
-#myraa-screen-hud .myraa-hud-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 4px 4px;
-  color: var(--myraa-muted);
-}
-#myraa-screen-hud .myraa-hud-row-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-#myraa-screen-hud .myraa-hud-row b {
-  color: var(--myraa-text);
-  font-weight: 500;
-  text-align: right;
-  max-width: 148px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-#myraa-screen-hud .myraa-hud-events {
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-  margin-top: 5px;
-  padding-top: 5px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-#myraa-screen-hud .myraa-hud-event {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  color: var(--myraa-dim);
-  padding: 2px 4px;
-  font: 10.5px/1.3 var(--myraa-font-mono);
-}
+#myraa-screen-hud #myraa-hud-body { margin-top: 6px; padding-top: 4px; border-top: 1px solid rgba(255, 255, 255, 0.07); }
+#myraa-screen-hud .myraa-hud-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px; color: var(--myraa-dim); }
+#myraa-screen-hud .myraa-hud-row-label { display: inline-flex; align-items: center; gap: 6px; }
+#myraa-screen-hud .myraa-hud-row b { color: var(--myraa-text); font-weight: 500; text-align: right; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#myraa-screen-hud .myraa-hud-events { border-top: 1px solid rgba(255, 255, 255, 0.07); margin-top: 5px; padding-top: 5px; display: flex; flex-direction: column; gap: 2px; }
+#myraa-screen-hud .myraa-hud-event { display: flex; justify-content: space-between; gap: 8px; color: var(--myraa-dim); padding: 2px 4px; font: 10.5px/1.3 var(--myraa-font-mono); }
 
-/* =========================================================================
- * Command Palette (Ctrl+K) & Capability Center
- * Instant open/close per emil-design-eng (100+/day keyboard shortcut).
- * ========================================================================= */
+/* Command Palette & Capability Center */
 #myraa-command-palette,
 #myraa-capability-center {
   position: fixed;
@@ -477,8 +491,8 @@ div.absolute.bottom-3.right-3.z-40 {
   align-items: flex-start;
   justify-content: center;
   padding: 10vh 16px 16px;
-  background: rgba(3, 6, 12, 0.62);
-  backdrop-filter: blur(6px);
+  background: rgba(6, 7, 10, 0.62);
+  backdrop-filter: blur(8px);
 }
 #myraa-command-palette.open,
 #myraa-capability-center.open { display: flex; }
@@ -501,9 +515,9 @@ div.absolute.bottom-3.right-3.z-40 {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 12px 16px;
+  padding: 13px 16px;
   border-bottom: 1px solid var(--myraa-border);
-  color: var(--myraa-muted);
+  color: var(--myraa-dim);
 }
 #myraa-command-palette input,
 #myraa-capability-center input {
@@ -516,10 +530,7 @@ div.absolute.bottom-3.right-3.z-40 {
   font: 14px var(--myraa-font-sans);
 }
 #myraa-command-results,
-#myraa-capability-results {
-  overflow-y: auto;
-  padding: 8px;
-}
+#myraa-capability-results { overflow-y: auto; padding: 8px; }
 #myraa-command-palette .result,
 #myraa-capability-center .result {
   display: flex;
@@ -532,12 +543,7 @@ div.absolute.bottom-3.right-3.z-40 {
   cursor: pointer;
 }
 #myraa-command-palette .result-main,
-#myraa-capability-center .result-main {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
+#myraa-capability-center .result-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
 #myraa-command-palette .result:hover,
 #myraa-capability-center .result:hover,
 #myraa-command-palette .result.is-selected,
@@ -546,35 +552,23 @@ div.absolute.bottom-3.right-3.z-40 {
   border-color: var(--myraa-border);
 }
 #myraa-command-palette .result.is-selected,
-#myraa-capability-center .result.is-selected {
-  border-color: var(--myraa-border-strong);
-}
+#myraa-capability-center .result.is-selected { border-color: var(--myraa-border-strong); }
 #myraa-command-palette .kind,
-#myraa-capability-center .kind {
-  font: 500 10px/1 var(--myraa-font-mono);
-  color: var(--myraa-dim);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
+#myraa-capability-center .kind { font: 500 10px/1 var(--myraa-font-mono); color: var(--myraa-dim); text-transform: uppercase; letter-spacing: 0.04em; }
 #myraa-command-palette .meta,
-#myraa-capability-center .meta {
-  font-size: 11.5px;
-  color: var(--myraa-muted);
-}
+#myraa-capability-center .meta { font-size: 11.5px; color: var(--myraa-dim); }
 #myraa-command-palette .palette-foot,
 #myraa-capability-center .palette-foot {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 16px;
+  padding: 9px 16px;
   border-top: 1px solid var(--myraa-border);
   font-size: 11px;
   color: var(--myraa-dim);
 }
 
-/* =========================================================================
- * Settings Workspace (real brand icons + semantic status badges)
- * ========================================================================= */
+/* Settings Workspace */
 #myraa-settings-workspace {
   position: fixed;
   inset: 0;
@@ -583,8 +577,8 @@ div.absolute.bottom-3.right-3.z-40 {
   align-items: center;
   justify-content: center;
   padding: 4vh 16px;
-  background: rgba(3, 6, 12, 0.66);
-  backdrop-filter: blur(6px);
+  background: rgba(6, 7, 10, 0.66);
+  backdrop-filter: blur(8px);
 }
 #myraa-settings-workspace.open { display: flex; }
 #myraa-settings-workspace .myraa-set-box {
@@ -607,23 +601,17 @@ div.absolute.bottom-3.right-3.z-40 {
   padding: 14px 18px !important;
   border-bottom: 1px solid var(--myraa-border);
   min-height: auto !important;
+  height: auto !important;
+  background: transparent !important;
 }
-#myraa-settings-workspace header h2 {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-  flex: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
+#myraa-settings-workspace header h2 { margin: 0; font-size: 15px; font-weight: 600; flex: 1; display: inline-flex; align-items: center; gap: 8px; }
 #myraa-settings-workspace header input {
   flex: 1;
   max-width: 320px;
   padding: 7px 11px;
   border-radius: var(--myraa-radius-sm);
   border: 1px solid var(--myraa-border);
-  background: rgba(7, 11, 20, 0.72);
+  background: rgba(11, 12, 16, 0.72);
   color: var(--myraa-text);
   font: 12.5px var(--myraa-font-sans);
 }
@@ -633,29 +621,14 @@ div.absolute.bottom-3.right-3.z-40 {
   padding: 6px 12px;
   border-radius: var(--myraa-radius-sm);
   border: 1px solid var(--myraa-border);
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.06);
   color: var(--myraa-text);
   font: 500 12px var(--myraa-font-sans);
   cursor: pointer;
-  transition: background-color var(--myraa-dur-fast) var(--ease-out),
-              border-color var(--myraa-dur-fast) var(--ease-out);
 }
-#myraa-consent-toggle.is-on {
-  border-color: rgba(52, 211, 153, 0.35);
-  background: var(--myraa-success-soft);
-  color: var(--myraa-success);
-}
-#myraa-settings-workspace .myraa-set-main {
-  display: grid;
-  grid-template-columns: 224px 1fr;
-  min-height: 0;
-  flex: 1;
-}
-#myraa-settings-workspace nav {
-  padding: 10px;
-  border-right: 1px solid var(--myraa-border);
-  overflow: auto;
-}
+#myraa-consent-toggle.is-on { border-color: rgba(52, 211, 153, 0.35); background: var(--myraa-success-soft); color: var(--myraa-success); }
+#myraa-settings-workspace .myraa-set-main { display: grid; grid-template-columns: 224px 1fr; min-height: 0; flex: 1; }
+#myraa-settings-workspace nav { padding: 10px; border-right: 1px solid var(--myraa-border); overflow: auto; }
 #myraa-settings-workspace nav button {
   display: flex;
   align-items: center;
@@ -667,135 +640,58 @@ div.absolute.bottom-3.right-3.z-40 {
   background: transparent;
   border: 1px solid transparent;
   border-radius: var(--myraa-radius-sm);
-  color: var(--myraa-muted);
+  color: var(--myraa-dim);
   cursor: pointer;
   font: 500 12.5px var(--myraa-font-sans);
-  transition: background-color var(--myraa-dur-fast) var(--ease-out),
-              color var(--myraa-dur-fast) var(--ease-out);
 }
-#myraa-settings-workspace nav button:hover {
-  background: var(--myraa-surface-hover);
-  color: var(--myraa-text);
-}
-#myraa-settings-workspace nav button.is-active {
-  background: var(--myraa-accent-soft);
-  border-color: rgba(56, 207, 255, 0.24);
-  color: var(--myraa-text);
-}
-#myraa-settings-workspace #myraa-set-content {
-  padding: 20px;
-  overflow: auto;
-}
-#myraa-settings-workspace .myraa-set-head {
-  margin-bottom: 14px;
-}
-#myraa-settings-workspace .myraa-set-head h3 {
-  margin: 0 0 3px;
-  font-size: 16px;
-  font-weight: 600;
-}
+#myraa-settings-workspace nav button:hover { background: var(--myraa-surface-hover); color: var(--myraa-text); }
+#myraa-settings-workspace nav button.is-active { background: rgba(255, 255, 255, 0.08); border-color: var(--myraa-border); color: #ffffff; }
+#myraa-settings-workspace #myraa-set-content { padding: 20px; overflow: auto; }
+#myraa-settings-workspace .myraa-set-head { margin-bottom: 14px; }
+#myraa-settings-workspace .myraa-set-head h3 { margin: 0 0 3px; font-size: 16px; font-weight: 600; }
 #myraa-settings-workspace .myraa-set-head span,
-#myraa-settings-workspace .myraa-set-muted {
-  color: var(--myraa-muted);
-  font-size: 12px;
-}
-#myraa-settings-workspace .myraa-set-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 10px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-}
-#myraa-settings-workspace .myraa-set-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 10px;
-  margin: 12px 0;
-}
-#myraa-settings-workspace .myraa-set-card {
-  padding: 12px;
-  border: 1px solid var(--myraa-border);
-  border-radius: var(--myraa-radius-md);
-  background: rgba(7, 11, 20, 0.45);
-  font-size: 11.5px;
-  color: var(--myraa-muted);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-#myraa-settings-workspace .myraa-set-card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-#myraa-settings-workspace .myraa-set-card-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--myraa-text);
-  font-weight: 600;
-  font-size: 12.5px;
-}
+#myraa-settings-workspace .myraa-set-muted { color: var(--myraa-dim); font-size: 12px; }
+#myraa-settings-workspace .myraa-set-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); font-size: 13px; font-variant-numeric: tabular-nums; }
+#myraa-settings-workspace .myraa-set-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 12px 0; }
+#myraa-settings-workspace .myraa-set-card { padding: 12px; border: 1px solid var(--myraa-border); border-radius: var(--myraa-radius-md); background: rgba(11, 12, 16, 0.55); font-size: 11.5px; color: var(--myraa-dim); display: flex; flex-direction: column; gap: 8px; }
+#myraa-settings-workspace .myraa-set-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#myraa-settings-workspace .myraa-set-card-title { display: inline-flex; align-items: center; gap: 8px; color: var(--myraa-text); font-weight: 600; font-size: 12.5px; }
 
 /* Skeleton shimmer */
 .myraa-skeleton {
   border-radius: var(--myraa-radius-sm);
-  background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.09) 50%, rgba(255,255,255,0.03) 75%);
+  background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.03) 75%);
   background-size: 200% 100%;
   animation: myraaShimmer 1.4s ease-in-out infinite;
 }
-@keyframes myraaShimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
+@keyframes myraaShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
 /* Actionable error & permission cards */
-.myraa-error-card {
-  padding: var(--myraa-space-3) var(--myraa-space-4);
-  border-radius: var(--myraa-radius-md);
-  border: 1px solid rgba(248, 113, 113, 0.35);
-  background: var(--myraa-danger-soft);
-  color: #fecaca;
-  font-size: var(--myraa-text-sm);
-  line-height: 1.5;
-}
-.myraa-perm-dialog {
-  padding: var(--myraa-space-4);
-  border-radius: var(--myraa-radius-lg);
-  border: 1px solid var(--myraa-border-strong);
-  background: var(--myraa-surface-2);
-  box-shadow: var(--myraa-shadow-modal);
-  color: var(--myraa-text);
-}
+.myraa-error-card { padding: var(--myraa-space-3) var(--myraa-space-4); border-radius: var(--myraa-radius-md); border: 1px solid rgba(248, 113, 113, 0.35); background: var(--myraa-danger-soft); color: #fecaca; font-size: var(--myraa-text-sm); line-height: 1.5; }
+.myraa-perm-dialog { padding: var(--myraa-space-4); border-radius: var(--myraa-radius-lg); border: 1px solid var(--myraa-border-hover); background: var(--myraa-surface-2); box-shadow: var(--myraa-shadow-modal); color: var(--myraa-text); }
 
-/* Accessible focus-visible rings */
+/* Accessible focus rings */
 #myraa-command-palette *:focus-visible,
 #myraa-capability-center *:focus-visible,
 #myraa-settings-workspace *:focus-visible,
 #myraa-screen-hud *:focus-visible,
 #myraa-unified-status:focus-visible,
-.myraa-launch-btn:focus-visible {
-  outline: 2px solid var(--myraa-accent);
-  outline-offset: 2px;
-}
+.myraa-launch-btn:focus-visible { outline: 2px solid var(--myraa-accent); outline-offset: 2px; }
 
+/* Responsive breakpoints */
+@media (max-width: 1180px) {
+  #myraa-passive-global-pill { display: none !important; }
+  header button, header .flex.items-center.gap-5 button { padding: 0 8px !important; font-size: 11px !important; }
+}
 @media (max-width: 960px) {
   #myraa-uctrl-top-bar { display: none !important; }
+  #myraa-unified-status .rail-item:nth-child(n+7),
+  #myraa-unified-status .sep:nth-child(n+7) { display: none; }
   #myraa-settings-workspace .myraa-set-main { grid-template-columns: 1fr; }
   #myraa-settings-workspace nav { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .myraa-skeleton,
-  #myraa-unified-status .dot {
-    animation: none !important;
-  }
-  *, *::before, *::after {
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+  .myraa-skeleton, #myraa-unified-status .dot { animation: none !important; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

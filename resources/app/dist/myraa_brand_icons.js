@@ -41,7 +41,12 @@
     cloudflare: '<svg viewBox="0 0 24 24" fill="#F38020" aria-hidden="true"><path d="M17.2 17H6.5a3.5 3.5 0 0 1-.4-7A5 5 0 0 1 15.8 9a4 4 0 0 1 4.2 4c0 2.2-1.3 4-2.8 4Z"/></svg>',
     supabase: '<svg viewBox="0 0 24 24" fill="#3ECF8E" aria-hidden="true"><path d="M13.5 3 5 13.5h6.5L10.5 21 19 10.5h-6.5L13.5 3Z"/></svg>',
     firebase: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 18 7.6 5.5c.1-.6.9-.7 1.2-.2l2.5 4.8L16.2 4c.4-.5 1.2-.2 1.2.4L18.5 18 12 21.5 5.5 18Z" fill="#FFA000"/><path d="m5.5 18 6.5-7.9 6.5 7.9L12 21.5 5.5 18Z" fill="#FFCA28"/></svg>',
-    discord: '<svg viewBox="0 0 24 24" fill="#5865F2" aria-hidden="true"><path d="M19.5 6.2a16 16 0 0 0-4-1.2l-.5 1a14 14 0 0 0-6 0l-.5-1a16 16 0 0 0-4 1.2C2 9.8 1.5 13.3 1.8 16.8A16 16 0 0 0 6.7 19l1-1.6a10 10 0 0 1-1.6-.8l.4-.3a11.5 11.5 0 0 0 11 0l.4.3c-.5.3-1 .6-1.6.8l1 1.6a16 16 0 0 0 4.9-2.2c.4-4-.6-7.5-2.7-10.6ZM8.8 14.5c-1 0-1.7-.9-1.7-2s.8-2 1.7-2c1 0 1.8.9 1.7 2 0 1.1-.8 2-1.7 2Zm6.4 0c-1 0-1.7-.9-1.7-2s.8-2 1.7-2c1 0 1.8.9 1.7 2 0 1.1-.7 2-1.7 2Z"/></svg>'
+    discord: '<svg viewBox="0 0 24 24" fill="#5865F2" aria-hidden="true"><path d="M19.5 6.2a16 16 0 0 0-4-1.2l-.5 1a14 14 0 0 0-6 0l-.5-1a16 16 0 0 0-4 1.2C2 9.8 1.5 13.3 1.8 16.8A16 16 0 0 0 6.7 19l1-1.6a10 10 0 0 1-1.6-.8l.4-.3a11.5 11.5 0 0 0 11 0l.4.3c-.5.3-1 .6-1.6.8l1 1.6a16 16 0 0 0 4.9-2.2c.4-4-.6-7.5-2.7-10.6ZM8.8 14.5c-1 0-1.7-.9-1.7-2s.8-2 1.7-2c1 0 1.8.9 1.7 2 0 1.1-.8 2-1.7 2Zm6.4 0c-1 0-1.7-.9-1.7-2s.8-2 1.7-2c1 0 1.8.9 1.7 2 0 1.1-.7 2-1.7 2Z"/></svg>',
+    wikipedia: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 4.2 12L12 7.5 16.8 18 21 6"/><path d="M2 6h2.6M10.4 6h3.2M19.4 6H22"/></svg>',
+    hackernews: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" fill="#FF6600"/><path d="m8 7 4 6 4-6M12 13v5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
+    dictionary: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/><path d="M9 7h7M9 11h5"/></svg>',
+    exchange: '<svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 16V4m0 0L3 8m4-4 4 4"/><path d="M17 8v12m0 0 4-4m-4 4-4-4"/></svg>',
+    crypto: '<svg viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 8h3.7a2 2 0 0 1 0 4H9.5Zm0 4h4.2a2 2 0 0 1 0 4H9.5Z"/><path d="M11 6.5V8M13 6.5V8M11 16v1.5M13 16v1.5"/></svg>'
   };
 
   var UI = {
@@ -91,7 +96,11 @@
       ['vs code', 'vscode'], ['chrome', 'chrome'], ['browser', 'chrome'],
       ['playwright', 'chrome'], ['mcp', 'mcp'], ['vercel', 'vercel'],
       ['cloudflare', 'cloudflare'], ['supabase', 'supabase'],
-      ['firebase', 'firebase'], ['discord', 'discord']
+      ['firebase', 'firebase'], ['discord', 'discord'],
+      ['wikipedia', 'wikipedia'], ['wiki', 'wikipedia'],
+      ['hacker news', 'hackernews'], ['hackernews', 'hackernews'], ['ycombinator', 'hackernews'],
+      ['dictionary', 'dictionary'], ['exchange', 'exchange'], ['currency', 'exchange'], ['forex', 'exchange'],
+      ['crypto', 'crypto'], ['bitcoin', 'crypto'], ['coingecko', 'crypto']
     ];
     for (var i = 0; i < map.length; i++) {
       if (k.indexOf(map[i][0]) !== -1) return BRANDS[map[i][1]];

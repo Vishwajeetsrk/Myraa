@@ -32,28 +32,47 @@
 
     const fixedBar = document.createElement('div');
     fixedBar.id = 'myraa-uctrl-top-bar';
-    fixedBar.style.cssText = 'position:fixed;top:12px;left:168px;transform:none;z-index:60;display:flex;align-items:center;gap:6px;pointer-events:auto;';
+    fixedBar.style.cssText = 'position:fixed;top:13px;left:212px;transform:none;z-index:60;display:flex;align-items:center;gap:6px;pointer-events:auto;';
 
     // Passive Learning Pill Indicator (quiet header chip)
     const pill = document.createElement('div');
     pill.id = 'myraa-passive-global-pill';
-    pill.style.cssText = 'display:inline-flex;align-items:center;gap:6px;font-size:11.5px;height:32px;padding:0 11px;border-radius:8px;background:rgba(15,23,42,0.56);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.09);color:#94a3b8;cursor:pointer;user-select:none;';
+    pill.style.cssText = 'display:inline-flex;align-items:center;gap:6px;font-size:11.5px;height:32px;padding:0 11px;border-radius:8px;background:rgba(20,22,29,0.74);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.10);color:#c2c6d1;cursor:pointer;user-select:none;';
     pill.title = 'Universal Control & Continuous Learning Hub';
-    pill.innerHTML = '<span id="global-passive-dot" style="width:6px;height:6px;border-radius:50%;background:#64748b;display:inline-block;"></span><span id="global-passive-text" style="color:#94a3b8;font-weight:500;">Idle</span>';
+    pill.innerHTML = '<span id="global-passive-dot" style="width:6px;height:6px;border-radius:50%;background:#8a909e;display:inline-block;"></span><span id="global-passive-text" style="color:#c2c6d1;font-weight:500;">Learn idle</span>';
     pill.onclick = () => window.openMyraaUniversalControl();
 
     const btn = document.createElement('button');
     btn.id = 'myraa-uctrl-top-btn';
     btn.type = 'button';
     btn.className = 'myraa-btn';
-    btn.style.cssText = 'display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:500;height:32px;padding:0 11px;border-radius:8px;background:rgba(15,23,42,0.56);border:1px solid rgba(255,255,255,0.09);color:#f1f5f9;cursor:pointer;backdrop-filter:blur(14px);';
-    btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>App Control</span>';
+    btn.style.cssText = 'display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:500;height:32px;padding:0 11px;border-radius:8px;background:rgba(20,22,29,0.74);border:1px solid rgba(255,255,255,0.10);color:#f4f4f5;cursor:pointer;backdrop-filter:blur(14px);';
+    btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>App Control</span>';
     btn.title = 'Universal App Control & Continuous Learning';
     btn.onclick = () => window.openMyraaUniversalControl();
 
     fixedBar.appendChild(pill);
     fixedBar.appendChild(btn);
     document.body.appendChild(fixedBar);
+
+    function alignAfterWordmark() {
+      const hdr = document.querySelector('header');
+      if (!hdr) return;
+      let maxRight = 196;
+      const nodes = hdr.querySelectorAll('*');
+      for (let i = 0; i < nodes.length; i++) {
+        const el = nodes[i];
+        if (el.children.length === 0 && /MYRAA/i.test(el.textContent || '')) {
+          const r = el.getBoundingClientRect();
+          if (r.width > 0 && r.left < 260 && r.right > maxRight) maxRight = r.right;
+        }
+      }
+      const nextLeft = Math.round(maxRight + 20);
+      fixedBar.style.left = Math.min(280, Math.max(204, nextLeft)) + 'px';
+    }
+    setTimeout(alignAfterWordmark, 350);
+    setTimeout(alignAfterWordmark, 1600);
+    window.addEventListener('resize', alignAfterWordmark);
 
     pollPassiveStatus();
     setInterval(pollPassiveStatus, 3000);
