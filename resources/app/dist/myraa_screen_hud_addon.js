@@ -59,8 +59,16 @@
     } catch (e) {}
   }
 
-  ensure();
-  refresh();
-  setInterval(refresh, 4000);
+  function init() {
+    if (!document.body) return;
+    ensure();
+    refresh();
+    setInterval(refresh, 4000);
+  }
+  if (document.body) {
+    init();
+  } else {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  }
   window.__myraaScreenHud = { refresh: refresh };
 })();

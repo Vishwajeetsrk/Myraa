@@ -238,6 +238,7 @@ function readState(id) {
 function createRouter() {
   const express = require('express');
   const router = express.Router();
+  router.get('/', (req, res) => res.json(status()));
   router.get('/status', (req, res) => res.json(status()));
   router.get('/:id', (req, res) => {
     const c = get(req.params.id);

@@ -234,15 +234,23 @@
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); }
     if (e.key === 'Escape') close();
   });
-  statusStrip();
-  truthfulBadges();
-  if (window.MutationObserver) {
-    var pending = false;
-    new MutationObserver(function () {
-      if (pending) return;
-      pending = true;
-      setTimeout(function () { pending = false; truthfulBadges(); }, 400);
-    }).observe(document.body, { childList: true, subtree: true });
+  function init() {
+    if (!document.body) return;
+    statusStrip();
+    truthfulBadges();
+    if (window.MutationObserver) {
+      var pending = false;
+      new MutationObserver(function () {
+        if (pending) return;
+        pending = true;
+        setTimeout(function () { pending = false; truthfulBadges(); }, 400);
+      }).observe(document.body, { childList: true, subtree: true });
+    }
+  }
+  if (document.body) {
+    init();
+  } else {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
   }
   function setPresenceState(state, detail) {
     var dot = document.querySelector('#myraa-unified-status .dot');

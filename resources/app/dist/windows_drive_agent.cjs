@@ -352,7 +352,7 @@ async function listStartupApps() {
 }
 
 async function listProcesses(limit = 25) {
-  const lim = Math.max(5, Math.min(100, Number(limit) || 25));
+  const lim = Math.max(1, Math.min(100, Number(limit) || 25));
   const ps = `
     Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First ${lim} Id, ProcessName, CPU, @{Name='MemoryMB';Expression={[math]::Round($_.WorkingSet64 / 1MB, 1)}} | ConvertTo-Json -Compress -Depth 2
   `;
